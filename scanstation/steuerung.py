@@ -4,7 +4,8 @@ fertige Stapel an ihrem Ziel ab. Genau ein Scan läuft zur Zeit.
 Ablauf in der Beobachtung (alle `abfrage_s` Sekunden):
 - kein Gerät oder Zugang gestört: neu suchen (USB-Port wechselt je Einstecken), nächsten Zugang versuchen
 - Zustand lesen, bei Änderung ein Ereignis "zustand"
-- Automatik: Einzug belegt, Scanner frei, kein Scan läuft, nicht gesperrt: Scan starten. Nach jedem Scan (auch nach
+- Automatik: Einzug seit `einzug_ruhe_s` belegt, Scanner frei, kein Scan läuft, nicht gesperrt: Scan starten. Die Ruhe
+  braucht der Einzug, um das Blatt zu fassen; davor meldet der Scanner auf einen Auftrag 409. Nach jedem Scan (auch nach
   einem Fehler) bleibt die Automatik gesperrt, bis der Einzug einmal leer war. So läuft bei einem Stau oder einem
   liegengebliebenen Blatt keine Schleife.
 """
@@ -16,6 +17,7 @@ import contextlib
 import logging
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 
 import httpx
@@ -24,7 +26,7 @@ from . import escl, geraete
 from .ablage import Ablage, sicht
 from .ereignisse import Ereignisse
 from .modelle import (Ablage as AblageEintrag, Betriebsart, Einstellungen, Einzug, Faehigkeiten, Fortschritt, Geraet,
-                      Lage, ScanAnfrage, ScanEinstellungen, Seiten, Stapel, Zugang, Zustand)
+                      Farbe, Lage, ScanAnfrage, ScanEinstellungen, Seiten, Stapel, Zugang, Zustand)
 from .orte import OrtFehler, speicher, unterordner
 
 logger = logging.getLogger("scanstation")
@@ -37,6 +39,25 @@ class ScanLaeuft(Exception):
 
 class KeinScanner(Exception):
     pass
+
+
+@dataclass(frozen=True)
+class Stufe:
+    """Wie vollständig ein Auftrag gestellt wird. Manche Scanner nehmen über das Netz nicht alles an, was sie
+    in ihren Fähigkeiten nennen, und antworten dann mit 409 oder 400."""
+    zusaetze: bool          # Leerseiten, Zuschnitt, Doppeleinzug
+    farbe_fest: bool        # automatische Farberkennung durch Farbe ersetzen
+    hinweis: str | None
+
+
+STUFEN = [
+    Stufe(zusaetze=True, farbe_fest=False, hinweis=None),
+    Stufe(zusaetze=False, farbe_fest=False,
+          hinweis="Scanner nimmt Leerseiten, Zuschnitt und Doppeleinzug nicht über das Netz an"),
+    Stufe(zusaetze=False, farbe_fest=True,
+          hinweis="Scanner nimmt Leerseiten, Zuschnitt, Doppeleinzug und die automatische Farbe nicht über das Netz an, "
+                  "scannt darum in Farbe"),
+]
 
 
 class Steuerung:
@@ -53,7 +74,7 @@ class Steuerung:
         self.geraet: Geraet | None = None
         self.zugang: Zugang | None = None
         self.faehigkeiten: Faehigkeiten | None = None
-        self.zusaetze_ok = True          # nimmt der Scanner Leerseiten, Zuschnitt, Doppeleinzug in ScanSettings an?
+        self.stufe = 0                   # erste Stufe aus STUFEN, die der Scanner für Aufträge annimmt
         self.einzug = Einzug.UNBEKANNT
         self.lage = Lage.KEIN_GERAET
         self.meldung: str | None = None
@@ -61,6 +82,7 @@ class Steuerung:
         self._scan: asyncio.Task | None = None
         self._auftrag: str | None = None
         self._gesperrt = False
+        self._belegt_seit: float | None = None   # seit wann der Einzug durchgehend belegt ist
         self._letzte_suche = 0.0
         self._beobachter: asyncio.Task | None = None
         self._letzter_zustand: str = ""
@@ -124,7 +146,7 @@ class Steuerung:
                     continue
                 z.erreichbar = True
                 if self.geraet is None or self.geraet.kennung != g.kennung:
-                    self.zusaetze_ok = True
+                    self.stufe = 0
                 self.geraet, self.zugang, self.faehigkeiten = g, z, f
                 logger.info("Scanner %s über %s (%s)", g.name, z.weg, z.adresse)
                 return True
@@ -171,9 +193,12 @@ class Steuerung:
                 self.meldung = None
         if st.einzug == Einzug.LEER:
             self._gesperrt = False
+        jetzt = time.monotonic()
+        self._belegt_seit = (self._belegt_seit or jetzt) if st.einzug == Einzug.BELEGT else None
         self._melden_wenn_neu()
+        ruhig = self._belegt_seit is not None and jetzt - self._belegt_seit >= self._e().einzug_ruhe_s
         if (self._e().betriebsart == Betriebsart.AUTOMATISCH and self.lage == Lage.BEREIT
-                and st.einzug == Einzug.BELEGT and not self._gesperrt and self._scan is None):
+                and st.einzug == Einzug.BELEGT and ruhig and not self._gesperrt and self._scan is None):
             logger.info("Automatik: Papier im Einzug, Scan startet")
             await self.scannen(ScanAnfrage())
 
@@ -239,17 +264,43 @@ class Steuerung:
             self._melden_wenn_neu()
 
     async def _auftrag_stellen(self, einstellungen: ScanEinstellungen) -> str:
+        """Stellt den Auftrag; lehnt der Scanner ab, mit der nächsten einfacheren Stufe. Die erste angenommene Stufe
+        merkt sich die Steuerung für dieses Gerät, damit nicht jeder Scan erst abgelehnt wird."""
         assert self.faehigkeiten
         e = self._escl()
-        if self.zusaetze_ok:
+        abgelehnt: escl.Abgelehnt | None = None
+        for i, stufe in enumerate(STUFEN[self.stufe:], start=self.stufe):
+            if stufe.farbe_fest and einstellungen.farbe != Farbe.AUTO:
+                continue        # gleicher Auftrag wie die Stufe davor
+            xml = escl.auftrag_xml(einstellungen, self.faehigkeiten, zusaetze=stufe.zusaetze, farbe_fest=stufe.farbe_fest)
             try:
-                return await e.auftrag(escl.auftrag_xml(einstellungen, self.faehigkeiten, zusaetze=True))
-            except escl.Abgelehnt:
-                self.zusaetze_ok = False
-                logger.warning("Scanner lehnt Zusätze ab, Auftrag ohne Leerseiten, Zuschnitt und Doppeleinzug")
-        auftrag = await e.auftrag(escl.auftrag_xml(einstellungen, self.faehigkeiten, zusaetze=False))
-        self.meldung = "Scanner nimmt Leerseiten, Zuschnitt und Doppeleinzug nicht über das Netz an"
-        return auftrag
+                auftrag = await self._auftrag_mit_geduld(e, xml)
+            except escl.Abgelehnt as f:
+                abgelehnt = f
+                logger.warning("Scanner lehnt Auftrag ab (Stufe %d), nächste Stufe", i)
+                continue
+            self.stufe = i
+            self.meldung = stufe.hinweis
+            return auftrag
+        raise escl.Abgelehnt(f"Scanner lehnt den Auftrag ab, auch in der einfachsten Form ({abgelehnt})")
+
+    async def _auftrag_mit_geduld(self, e: escl.Escl, xml: str) -> str:
+        """Meldet der Scanner 409, obwohl Papier liegt, ist er oft nur kurz beschäftigt: dann denselben Auftrag
+        nach einer Pause wieder stellen, bis `belegt_versuche` erreicht ist."""
+        versuche = self._e().belegt_versuche
+        for versuch in range(1, versuche + 1):
+            try:
+                return await e.auftrag(xml)
+            except escl.Beschaeftigt:
+                if versuch == versuche:
+                    raise
+                logger.info("Scanner beschäftigt, Auftrag gleich noch einmal (%d von %d)", versuch + 1, versuche)
+                await asyncio.sleep(self._e().belegt_pause_s)
+        raise AssertionError("unerreichbar")
+
+    @property
+    def zusaetze_ok(self) -> bool:
+        return STUFEN[self.stufe].zusaetze
 
     async def _seiten_holen(self, stapel: Stapel, einstellungen: ScanEinstellungen) -> None:
         self._auftrag = await self._auftrag_stellen(einstellungen)

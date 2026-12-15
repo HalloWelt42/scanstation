@@ -314,3 +314,37 @@ async def test_ordnerwahl_zeigt_nur_ordner_und_legt_neue_an(client, tmp_path: Pa
         assert r.status_code >= 400
     r = await client.get("/api/v1/orte/ordner", params={"pfad": str(tmp_path / "fehlt")})
     assert r.status_code >= 400 and "gibt es nicht" in r.json()["detail"]
+
+
+async def test_automatik_wartet_nach_dem_einlegen(app, client, scanner: NachgebauterScanner):
+    st = app.state.steuerung
+    assert (await client.patch("/api/v1/einstellungen", json={"einzug_ruhe_s": 0.5})).status_code == 200
+    scanner.blaetter = 1
+    await st._einmal_beobachten()
+    assert scanner.auftraege == [] and st._scan is None     # gerade eingelegt: noch kein Auftrag
+    await asyncio.sleep(0.6)
+    await st._einmal_beobachten()
+    await bis_fertig(st)
+    assert len(scanner.auftraege) == 1
+
+
+async def test_beschaeftigt_mit_papier_wiederholt_denselben_auftrag(app, client, scanner: NachgebauterScanner):
+    """So meldet sich der Scanner, solange der Einzug das gerade eingelegte Blatt noch fasst."""
+    st = app.state.steuerung
+    scanner.blaetter, scanner.beschaeftigt = 1, 2
+    await st._einmal_beobachten()
+    await bis_fertig(st)
+    assert len(scanner.auftraege) == 3 and len(set(scanner.auftraege)) == 1
+    assert st.stufe == 0 and st.meldung is None
+    assert (await client.get("/api/v1/stapel")).json()[0]["anzahl"] == 2
+
+
+async def test_409_mit_papier_ist_kein_leerer_einzug_sondern_stufe_tiefer(app, client, scanner: NachgebauterScanner):
+    st = app.state.steuerung
+    assert (await client.patch("/api/v1/einstellungen", json={"belegt_versuche": 1})).status_code == 200
+    scanner.blaetter, scanner.lehnt_409_ab = 1, "AutoColorDetection"
+    await st._einmal_beobachten()
+    await bis_fertig(st)
+    assert len(scanner.auftraege) == 3 and "<scan:ColorMode>RGB24</scan:ColorMode>" in scanner.auftraege[-1]
+    assert st.stufe == 2 and "automatische Farbe" in st.meldung
+    assert (await client.get("/api/v1/stapel")).json()[0]["anzahl"] == 2

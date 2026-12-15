@@ -30,6 +30,8 @@ class NachgebauterScanner:
     def __init__(self) -> None:
         self.blaetter = 0                 # Blätter im Einzug
         self.zusaetze_ablehnen = False    # 400 auf ScanSettings mit Zusätzen
+        self.beschaeftigt = 0             # so viele Aufträge noch mit 409 beantworten, obwohl Papier liegt
+        self.lehnt_409_ab: str | None = None   # Auftrag mit diesem Text immer mit 409 ablehnen, auch mit Papier
         self.auftraege: list[str] = []    # gesendete ScanSettings
         self.abgebrochen = 0
         self.erreichbar = True
@@ -53,6 +55,11 @@ class NachgebauterScanner:
             if self.zusaetze_ablehnen and "BlankPageDetectionAndRemoval" in xml:
                 return httpx.Response(400)
             if not self.blaetter:
+                return httpx.Response(409)
+            if self.beschaeftigt:
+                self.beschaeftigt -= 1
+                return httpx.Response(409)
+            if self.lehnt_409_ab and self.lehnt_409_ab in xml:
                 return httpx.Response(409)
             beidseitig = "<scan:Duplex>true</scan:Duplex>" in xml
             self._seiten = [jpeg(40 + i * 20) for i in range(self.blaetter * (2 if beidseitig else 1))]
@@ -85,6 +92,8 @@ def funde() -> list[Fund]:
 def app(tmp_path: Path, scanner: NachgebauterScanner, funde: list[Fund]):
     async def suchen():
         return funde
+    # Ruhe nach dem Einlegen aus: die Tests beobachten einmal und erwarten den Scan sofort (eigener Test für die Ruhe)
+    (tmp_path / "einstellungen.json").write_text('{"einzug_ruhe_s": 0, "belegt_pause_s": 0.2}')
     return app_bauen(tmp_path, scanner=httpx.MockTransport(scanner), suchen=suchen,
                      tresor=Dateitresor(tmp_path / "pw.json"), beobachten=False)
 

@@ -290,6 +290,9 @@ class Einstellungen(Modell):
     scanner: list[str] = []                   # feste Adressen zusätzlich zur Suche, etwa http://scanner.lan:8080
     abfrage_s: float = Field(1.0, ge=0.3, le=10)   # wie oft der Einzug abgefragt wird
     warten_nach_ende_s: float = Field(4.0, ge=0, le=60)   # Ruhe nach einem Scan, bevor Automatik neu startet
+    einzug_ruhe_s: float = Field(1.5, ge=0, le=10)        # nach dem Einlegen warten, bis der Einzug das Blatt gefasst hat
+    belegt_versuche: int = Field(4, ge=1, le=10)          # so oft wird ein Auftrag gestellt, solange der Scanner 409 meldet
+    belegt_pause_s: float = Field(1.5, ge=0.2, le=10)     # Pause zwischen diesen Versuchen
     orte: list[Ort] = []
     offen: bool = True                        # Schnittstelle im Heimnetz offen; aus: nur noch an diesem Mac
 
@@ -301,6 +304,9 @@ class EinstellungenAenderung(Modell):
     scanner: list[str] | None = None
     abfrage_s: float | None = Field(None, ge=0.3, le=10)
     warten_nach_ende_s: float | None = Field(None, ge=0, le=60)
+    einzug_ruhe_s: float | None = Field(None, ge=0, le=10)
+    belegt_versuche: int | None = Field(None, ge=1, le=10)
+    belegt_pause_s: float | None = Field(None, ge=0.2, le=10)
     offen: bool | None = None
 
 

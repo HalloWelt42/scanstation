@@ -3,13 +3,15 @@ Macs am Rechner selbst) und WLAN. Abläufe und Messwerte stehen in docs/ESCL.md.
 
     GET  /eSCL/ScannerCapabilities       Fähigkeiten (XML)
     GET  /eSCL/ScannerStatus             pwg:State Idle|Processing|Stopped, scan:AdfState ScannerAdf…
-    POST /eSCL/ScanJobs                  201 mit Location; 409 bei leerem Einzug (dann gibt es keinen Auftrag)
+    POST /eSCL/ScanJobs                  201 mit Location; 409 bei leerem Einzug, aber auch, wenn der Scanner eine
+                                         Kombination der Einstellungen nicht annimmt (dann liegt Papier im Einzug)
     GET  <Location>/NextDocument         eine Seite je Abruf, 404 wenn keine mehr kommt
     DELETE <Location>                    Auftrag abbrechen
 """
 
 from __future__ import annotations
 
+import logging
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from urllib.parse import urljoin
@@ -17,6 +19,8 @@ from urllib.parse import urljoin
 import httpx
 
 from .modelle import Einzug, Faehigkeiten, Farbe, ScanEinstellungen, Seiten
+
+logger = logging.getLogger("scanstation")
 
 NS = {"scan": "http://schemas.hp.com/imaging/escl/2011/05/03", "pwg": "http://www.pwg.org/schemas/2010/12/sm"}
 ZOLL_300 = 300 / 25.4           # Einheiten (Dreihundertstel Zoll) je Millimeter
@@ -41,11 +45,16 @@ class NichtErreichbar(EsclFehler):
 
 
 class EinzugLeer(EsclFehler):
-    """409 auf ScanJobs: kein Papier im Einzug, es wurde kein Auftrag angelegt."""
+    """409 auf ScanJobs bei leerem Einzug: es wurde kein Auftrag angelegt."""
 
 
 class Abgelehnt(EsclFehler):
-    """4xx auf ScanJobs außer 409: die Einstellungen passen dem Scanner nicht."""
+    """4xx auf ScanJobs: die Einstellungen passen dem Scanner nicht."""
+
+
+class Beschaeftigt(Abgelehnt):
+    """409 auf ScanJobs, obwohl Papier im Einzug liegt. Meist fasst der Einzug das Blatt gerade noch; hält es an,
+    nimmt der Scanner die Kombination der Einstellungen nicht an."""
 
 
 @dataclass(frozen=True)
@@ -130,11 +139,12 @@ def uuid_lesen(xml: bytes) -> str | None:
     return _text(ET.fromstring(xml), "scan:UUID")
 
 
-def auftrag_xml(e: ScanEinstellungen, f: Faehigkeiten, *, zusaetze: bool = True) -> str:
+def auftrag_xml(e: ScanEinstellungen, f: Faehigkeiten, *, zusaetze: bool = True, farbe_fest: bool = False) -> str:
     """ScanSettings für den Einzug, Bereich A4 (bei breiterem Gerät die volle Breite, Zuschnitt macht der Scanner)."""
     breite = min(A4_BREITE, round(f.breite_mm * ZOLL_300)) if f.breite_mm else A4_BREITE
     dpi = min(f.dpi, key=lambda d: abs(d - e.dpi)) if f.dpi else e.dpi
-    farbe = e.farbe if e.farbe in f.farben else (Farbe.FARBE if Farbe.FARBE in f.farben else f.farben[0])
+    gewuenscht = Farbe.FARBE if farbe_fest and e.farbe == Farbe.AUTO else e.farbe
+    farbe = gewuenscht if gewuenscht in f.farben else (Farbe.FARBE if Farbe.FARBE in f.farben else f.farben[0])
     beidseitig = e.seiten == Seiten.BEIDSEITIG and f.beidseitig
     teile = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -196,10 +206,12 @@ class Escl:
                                    headers={"Content-Type": "text/xml"}, timeout=30.0)
         except httpx.HTTPError as f:
             raise NichtErreichbar(f"{self.basis}: {type(f).__name__}") from f
-        if r.status_code == 409:
+        if r.status_code == 409 and status_lesen(await self.status_roh()).einzug != Einzug.BELEGT:
             raise EinzugLeer("Kein Papier im Einzug")
         if r.status_code != 201 or "location" not in r.headers:
-            raise Abgelehnt(f"Auftrag abgelehnt: HTTP {r.status_code}")
+            logger.warning("ScanJobs HTTP %s: %s", r.status_code, r.text[:300].strip() or "ohne Begründung")
+            fehler = Beschaeftigt if r.status_code == 409 else Abgelehnt
+            raise fehler(f"Auftrag abgelehnt: HTTP {r.status_code}")
         return urljoin(self.basis + "/", r.headers["location"])
 
     async def naechste_seite(self, auftrag: str) -> bytes | None:
