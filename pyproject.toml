@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scanstation"
+description = "Scanstation: Einzugsscanner im Heimnetz für alle Geräte und Apps, mit offener Schnittstelle"
+requires-python = ">=3.12"
+dynamic = ["version"]  # aus version.json, der einzigen Quelle
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.8",
+  "httpx>=0.27",
+  "pillow>=10.4",          # Drehen, Vorschaubilder, PDF aus den Seiten
+  "smbprotocol>=1.14",     # Speicherort NAS über SMB, ohne Einhängen
+  "keyring>=25",           # Passwörter der Speicherorte im Schlüsselbund des Macs
+]
+
+[project.optional-dependencies]
+entwicklung = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "appkern @ git+https://github.com/HalloWelt42/appkern",   # Fassung hochzählen und Prüfung vor dem Commit
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q -p no:cacheprovider"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools.dynamic]
+version = {attr = "scanstation.fassung.NUMMER"}
+
+[tool.setuptools.packages.find]
+include = ["scanstation*"]
+
+[tool.setuptools.package-data]
+scanstation = ["statisch/**/*"]

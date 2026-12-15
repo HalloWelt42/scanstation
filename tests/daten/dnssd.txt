@@ -1,0 +1,18 @@
+Browsing for _uscan._tcp.local
+
+
+
+; To direct clients to browse a different domain, substitute that domain in place of '@'
+lb._dns-sd._udp                                 PTR     @
+
+; In the list of services below, the SRV records will typically reference dot-local Multicast DNS names.
+; When transferring this zone file data to your unicast DNS server, you'll need to replace those dot-local
+; names with the correct fully-qualified (unicast) domain name of the target host offering the service.
+
+_uscan._tcp                                     PTR     Brother\032ADS-1800W._uscan._tcp
+Brother\032ADS-1800W._uscan._tcp                SRV     0 0 59515 localhost. ; Replace with unicast FQDN of target host
+Brother\032ADS-1800W._uscan._tcp                TXT     "duplex=T" "is=adf" "vers=2.63" "cs=grayscale,color,binary" "UUID=00000000-1111-2222-3333-444444444444" "representation=http://USB.local./icon.png" "rs=eSCL" "ty=ADS-1800W" "pdl=application/pdf,image/jpeg,application/octet-stream" "adminurl=http://USB.local./" "txtvers=1" "usb_SN=PROBEUSB000" "usb_LOC=18874368" "usb_VID=1273" "usb_PID=1800"
+
+_uscan._tcp                                     PTR     Brother\032ADS-1800W\032[000000000000]._uscan._tcp
+Brother\032ADS-1800W\032[000000000000]._uscan._tcp SRV     0 0 8080 BRW000000000000.local. ; Replace with unicast FQDN of target host
+Brother\032ADS-1800W\032[000000000000]._uscan._tcp TXT     "txtvers=1" "vers=2.63" "adminurl=http://BRW000000000000.local./" "representation=http://BRW000000000000.local./icon.png" "rs=eSCL" "ty=Brother ADS-1800W" "note=" "pdl=application/octet-string,image/jpeg" "UUID=00000000-1111-2222-3333-444444444444" "is=adf" "duplex=T" "cs=color,grayscale,binary"
