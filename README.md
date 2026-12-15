@@ -7,8 +7,8 @@ Ein Einzugsscanner für alle Geräte und Apps im Heimnetz. Die Scanstation läuf
 ## Was sie kann
 
 - **Automatisch oder per Knopf**: Papier einlegen, und der Scan startet von selbst. Oder erst auf Anweisung, aus der Oberfläche oder einer App.
-- **Stapel**: Seiten sammeln sich zu Stapeln. Drehen, neu ordnen, einzelne Seiten löschen, als PDF laden.
-- **Speicherorte**: Ein Ordner am Mac, ein Laufwerk, ein NAS über SMB oder ein WebDAV-Dienst. Jeder Stapel bekommt ein Ziel, der Standard gilt für neue Stapel. Passwörter liegen im Schlüsselbund des Macs.
+- **Stapel**: Seiten sammeln sich zu Stapeln. Drehen, neu ordnen, einzelne Seiten löschen, als PDF laden. Jede Seite lässt sich groß ansehen, blättern und bis 300 % vergrößern.
+- **Speicherorte**: Ein Ordner am Mac, ein Laufwerk, ein NAS über SMB oder ein WebDAV-Dienst. Ordner wählt man direkt in der Scanstation, Laufwerke und Freigaben im Heimnetz findet sie selbst. Jeder Stapel bekommt ein Ziel, der Standard gilt für neue Stapel; der erste Ort wird Standard. In der Mac-App zeigt der Finder jeden Ort und jeden Stapel. Passwörter liegen im Schlüsselbund des Macs.
 - **Für Apps**: Eine App holt fertige Stapel aus ihrem Abholfach ab oder startet selbst Scans. Ereignisse kommen live als Server-Sent Events.
 - **Offen im Heimnetz oder nur am Mac**: Ein Schalter, ohne Anmeldung, ohne Konto.
 - **Nichts verschwindet von selbst**: Gelöscht wird nur nach einer Vorschau, was genau wo verloren geht.
@@ -19,6 +19,8 @@ Ein Einzugsscanner für alle Geräte und Apps im Heimnetz. Die Scanstation läuf
 | ![Ablage mit Speicherorten und Stapeln](docs/bilder/ablage.png) | ![Anbinden mit Adresse, Apps und Schnittstelle](docs/bilder/anbinden.png) |
 | **Gerät** | **Dunkel** |
 | ![Gerät mit Angaben und Fähigkeiten](docs/bilder/geraet.png) | ![Scannen in der dunklen Darstellung](docs/bilder/scannen-dunkel.png) |
+| **Ort wählen** | **Seite ansehen** |
+| ![Speicherort hinzufügen mit Ordnerwahl und gefundenen Orten](docs/bilder/ort-waehlen.png) | ![Eine Seite groß in Breite](docs/bilder/seite-ansehen.png) |
 
 <p align="center"><img src="docs/bilder/telefon.png" alt="Scannen am Telefon" width="300"></p>
 
@@ -39,7 +41,13 @@ Danach ist die Oberfläche unter `http://127.0.0.1:8583` erreichbar. Andere Ger�
 
 ### Als Mac-App
 
-Die App bringt den Dienst samt Python mit, startet ihn selbst und hält ihn beim Beenden wieder an. Läuft am Port schon eine Scanstation, nutzt sie diese. Hell, Dunkel und die Schriftgröße gibt es auch im Menü Darstellung, die Ansichten im Menü Ansicht mit ⌘1 bis ⌘4.
+Fertig gebaut für Macs mit Apple-Chip: die DMG aus den [Releases](https://github.com/HalloWelt42/scanstation/releases/latest) laden, öffnen und Scanstation in Programme ziehen. Die App ist nicht bei Apple beglaubigt. Beim ersten Start meldet macOS deshalb, dass es sie nicht prüfen kann. Unter Systemeinstellungen, Datenschutz & Sicherheit lässt sie sich dann mit "Dennoch öffnen" starten, oder einmal im Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Scanstation.app
+```
+
+Selbst bauen: Die App bringt den Dienst samt Python mit, startet ihn selbst und hält ihn beim Beenden wieder an. Läuft am Port schon eine Scanstation, nutzt sie diese. Hell, Dunkel und die Schriftgröße gibt es auch im Menü Darstellung, die Ansichten im Menü Ansicht mit ⌘1 bis ⌘4.
 
 ```bash
 .venv/bin/pip install -e '.[buendeln]'

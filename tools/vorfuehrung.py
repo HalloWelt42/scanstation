@@ -23,7 +23,9 @@ from PIL import Image, ImageDraw
 WURZEL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WURZEL))
 
+from scanstation import fundorte  # noqa: E402
 from scanstation.geraete import Fund  # noqa: E402
+from scanstation.modelle import Herkunft, OrtArt, Vorschlag  # noqa: E402
 from scanstation.main import app_bauen, datenordner  # noqa: E402
 
 FAEHIGKEITEN = WURZEL / "tests" / "daten" / "faehigkeiten.xml"
@@ -101,7 +103,24 @@ class Vorfuehrscanner:
         return httpx.Response(404)
 
 
+def erfundene_orte() -> None:
+    """Laufwerke und Freigaben für die Ortswahl sind erfunden, damit Bilder nichts vom eigenen Rechner zeigen."""
+    fundorte.einhaengungen = lambda: []
+    fundorte._laufwerke = lambda netz: [Vorschlag(art=OrtArt.ORDNER, herkunft=Herkunft.LAUFWERK, name="Archiv",
+                                                  adresse="/Volumes/Archiv", hinweis="Laufwerk")]
+
+    async def heimnetz(art: OrtArt) -> list[Vorschlag]:
+        if art == OrtArt.SMB:
+            return [Vorschlag(art=art, herkunft=Herkunft.HEIMNETZ, name=f"nas: {n}", adresse=f"smb://nas.local/{n}",
+                              hinweis="im Heimnetz") for n in ("scans", "dokumente")]
+        return [Vorschlag(art=art, herkunft=Herkunft.HEIMNETZ, name="wolke", adresse="https://wolke.local/dav",
+                          hinweis="im Heimnetz")]
+
+    fundorte._heimnetz = heimnetz
+
+
 def bauen():
+    erfundene_orte()
     scanner = Vorfuehrscanner()
 
     async def suchen() -> list[Fund]:

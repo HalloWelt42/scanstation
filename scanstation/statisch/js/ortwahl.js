@@ -23,7 +23,7 @@ function fundeZeigen() {
     funde.innerHTML = LEER[art] ? `<p class="sc-funde-still">${LEER[art]}</p>` : '';
     return;
   }
-  const adresse = $('#ort-formular').adresse.value;
+  const adresse = art === 'ordner' && blick ? blick.pfad : $('#ort-formular').adresse.value;
   funde.innerHTML = vorschlaege.map((v, i) => `<button type="button" class="knopf sc-fund" data-i="${i}"
       aria-pressed="${v.adresse === adresse}" title="${h(v.hinweis)}: ${h(v.adresse)}">
       <i class="fa-solid ${v.herkunft === 'persoenlich' && i === 0 ? 'fa-house' : SYMBOL[v.herkunft]}"></i><span>${h(v.name)}</span></button>`).join('');
@@ -65,7 +65,8 @@ async function oeffnen(pfad, name = null) {
   }
   blickZeigen();
   const erkannt = vorschlaege.find((v) => v.adresse === blick.pfad)?.name;
-  gewaehlt({ adresse: blick.pfad, name: name ?? erkannt ?? blick.pfad.split('/').filter(Boolean).pop() ?? blick.pfad });
+  // als Adresse die kurze Form wie oben angezeigt (~/…); der Dienst löst ~ selbst auf
+  gewaehlt({ adresse: blick.anzeige, name: name ?? erkannt ?? blick.pfad.split('/').filter(Boolean).pop() ?? blick.pfad });
   fundeZeigen();
 }
 
@@ -87,7 +88,7 @@ async function anlegen() {
     blick = await api.ordnerNeu(blick.pfad, neuName.value);
     neuSchliessen();
     blickZeigen();
-    gewaehlt({ adresse: blick.pfad, name: blick.pfad.split('/').pop() });
+    gewaehlt({ adresse: blick.anzeige, name: blick.pfad.split('/').pop() });
     fundeZeigen();
   } catch (f) { melden(f.message, { fehler: true }); }
 }
