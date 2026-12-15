@@ -37,6 +37,17 @@ npm install
 
 Danach ist die Oberfläche unter `http://127.0.0.1:8583` erreichbar. Andere Geräte im Heimnetz erreichen sie über einen Vorbau mit https. Seine Adresse gehört in `SCANSTATION_ADRESSE`, damit die Oberfläche sie unter Anbinden zeigt. Daten und Einstellungen liegen in `~/Library/Application Support/Scanstation`, ein anderer Ort geht über `SCANSTATION_DATEN`.
 
+### Als Mac-App
+
+Die App bringt den Dienst samt Python mit, startet ihn selbst und hält ihn beim Beenden wieder an. Läuft am Port schon eine Scanstation, nutzt sie diese. Hell, Dunkel und die Schriftgröße gibt es auch im Menü Darstellung, die Ansichten im Menü Ansicht mit ⌘1 bis ⌘4.
+
+```bash
+.venv/bin/pip install -e '.[buendeln]'
+npm run app
+```
+
+Die DMG liegt danach unter `app/src-tauri/target/release/bundle/dmg/`. Die App liest `app.json` im Datenordner: `host` (Vorgabe `0.0.0.0`, also auch für andere Geräte im Heimnetz, `127.0.0.1` nur für diesen Mac), `port` (Vorgabe 8583) und `adresse` (wie andere Geräte die Scanstation erreichen, sonst der Name des Macs im Netz). Das Protokoll des Dienstes steht in `~/Library/Logs/Scanstation/dienst.log`.
+
 ### Ohne Scanner ausprobieren
 
 Ein nachgebauter Scanner liefert erfundene Seiten. So entstehen auch die Bilder oben.

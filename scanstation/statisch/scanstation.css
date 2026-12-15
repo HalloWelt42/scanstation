@@ -110,9 +110,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--a3);
   padding: 8px var(--a3); background: var(--leiste); border-block-end: 1px solid var(--rand); }
 .sc-marke { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--gross); white-space: nowrap; }
-.sc-marke-symbol { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: var(--r3);
-  background: var(--akzent-flaeche); color: var(--auf-akzent); }
-.sc-marke-symbol svg { inline-size: 22px; block-size: 22px; }
+.sc-marke-bild { inline-size: 36px; block-size: 36px; border-radius: var(--r3); }
 .sc-tabs { display: flex; gap: 4px; min-inline-size: 0; overflow: hidden; }
 .sc-tabs a { display: inline-flex; align-items: center; gap: 8px; min-block-size: var(--tipp); padding: 0 14px; border-radius: var(--r2);
   color: var(--text-2); font-weight: 600; text-decoration: none; white-space: nowrap; }

@@ -24,6 +24,10 @@ entwicklung = [
   "appkern @ git+https://github.com/HalloWelt42/appkern",   # Fassung hochzählen und Prüfung vor dem Commit
 ]
 
+buendeln = [
+  "pyinstaller>=6.11",     # Dienst als eigenständiges Programm für die Mac-App (tools/dienst-buendeln.sh)
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]

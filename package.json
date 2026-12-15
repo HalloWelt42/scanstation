@@ -1,9 +1,15 @@
 {
   "name": "scanstation-oberflaeche",
   "private": true,
-  "description": "Schrift und Symbole der Oberfläche; ohne Bauschritt, der Dienst liefert sie aus node_modules aus",
+  "description": "Schrift und Symbole der Oberfläche (ohne Bauschritt, der Dienst liefert sie aus node_modules aus) und das Werkzeug für die Mac-App",
   "dependencies": {
     "@fontsource/barlow": "^5.2.0",
     "@fortawesome/fontawesome-free": "7.3.1"
+  },
+  "scripts": {
+    "app": "tools/app-bauen.sh"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
   }
 }

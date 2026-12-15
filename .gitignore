@@ -5,3 +5,5 @@ __pycache__/
 proben/
 node_modules/
 app/src-tauri/target/
+build/
+app/src-tauri/gen/

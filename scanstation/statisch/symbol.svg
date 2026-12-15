@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0c6b6d"/><g transform="translate(3 3) scale(.75)" fill="#fff"><path d="M7 2.5h10l1 6H6z" opacity=".55"/><path d="M4 8h16l1.2 8H2.8z"/><path d="M2.8 17h18.4l.8 4H2z" opacity=".7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Heimnetz</title>
+<defs><radialGradient id="tg" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#1d5452"/><stop offset="1" stop-color="#073c3d"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#tg)"/><path d="M14 16H50L46 33H18Z" fill="#20262c"/><path d="M20 12H44L42 31H22Z" fill="#ffffff"/><rect x="7" y="31" width="50" height="19" rx="4" fill="#f4f6f8"/><rect x="7" y="31" width="5" height="19" rx="2" fill="#20262c"/><rect x="52" y="31" width="5" height="19" rx="2" fill="#20262c"/><rect x="40" y="36" width="10" height="6" rx="1.5" fill="#6fd9cc"/><rect x="14" y="45" width="36" height="2.500" rx="1.250" fill="#20262c"/>
+</svg>

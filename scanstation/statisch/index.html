@@ -23,7 +23,7 @@
 <body>
 <div class="sc-app">
   <header class="sc-kopf">
-    <div class="sc-marke"><span class="sc-marke-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h10l1 6H6z" fill="currentColor" opacity=".55"/><path d="M4 8h16l1.2 8H2.8z" fill="currentColor"/><path d="M2.8 17h18.4l.8 4H2z" fill="currentColor" opacity=".7"/></svg></span>Scanstation</div>
+    <div class="sc-marke"><img class="sc-marke-bild" src="symbol-voll.svg" alt="">Scanstation</div>
     <nav class="sc-tabs" aria-label="Bereiche">
       <a href="?ansicht=scannen" data-ansicht="scannen"><i class="fa-solid fa-file-import"></i><span>Scannen</span></a>
       <a href="?ansicht=ablage" data-ansicht="ablage"><i class="fa-solid fa-layer-group"></i><span>Ablage</span></a>
@@ -46,16 +46,53 @@
         <div class="sc-links">
           <div class="karte">
             <div class="karte-inhalt sc-geraet">
-              <svg viewBox="0 0 120 96" aria-hidden="true">
-                <!-- Einzugsscanner: Fach oben mit Blatt, Körper, Ablage vorne -->
-                <path d="M34 4 L84 4 L90 36 L28 36 Z" fill="var(--obj-front)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round" class="sc-blatt-im-fach"/>
-                <path d="M40 12 H72 M39 18 H80 M38 24 H66" stroke="var(--obj-tief)" stroke-width="2" stroke-linecap="round" class="sc-blatt-im-fach"/>
-                <path d="M24 26 L96 26 L100 34 L20 34 Z" fill="var(--obj-tief)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M18 30 L102 30 L108 70 L12 70 Z" fill="var(--obj-koerper)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M22 36 H98" stroke="var(--obj-tief)" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="94" cy="58" r="4.5" fill="var(--obj-akzent)" class="sc-geraet-licht"/>
-                <path d="M12 70 L108 70 L114 86 L6 86 Z" fill="var(--obj-front)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1273" aria-hidden="true">
+<!-- Einzugsscanner, eigene Zeichnung (Symbolrunde Scanstation 2026-12-15, geraet.py) -->
+<defs>
+<radialGradient id="gb-sch" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000000" stop-opacity="0.75"/><stop offset="0.15" stop-color="#000000" stop-opacity="0.675"/><stop offset="0.3" stop-color="#000000" stop-opacity="0.51"/><stop offset="0.45" stop-color="#000000" stop-opacity="0.33"/><stop offset="0.6" stop-color="#000000" stop-opacity="0.18"/><stop offset="0.75" stop-color="#000000" stop-opacity="0.075"/><stop offset="0.88" stop-color="#000000" stop-opacity="0.021"/><stop offset="1" stop-color="#000000" stop-opacity="0.0"/></radialGradient>
+<linearGradient id="gb-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#eef1f3"/><stop offset="1" stop-color="#cfd5da"/></linearGradient>
+<linearGradient id="gb-go" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e8ec"/></linearGradient>
+<linearGradient id="gb-gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646c"/><stop offset="0.5" stop-color="#3d454c"/><stop offset="1" stop-color="#262c31"/></linearGradient>
+<linearGradient id="gb-gks" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d565e"/><stop offset="1" stop-color="#2b3237"/></linearGradient>
+<linearGradient id="gb-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa29e"/><stop offset="0.5" stop-color="#178583"/><stop offset="1" stop-color="#0a4a4b"/></linearGradient>
+<linearGradient id="gb-po" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4cc4bd"/><stop offset="1" stop-color="#178583"/></linearGradient>
+<linearGradient id="gb-sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0e11"/><stop offset="1" stop-color="#2a3036"/></linearGradient>
+<linearGradient id="gb-fa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#56606a"/><stop offset="0.6" stop-color="#3f474f"/><stop offset="1" stop-color="#2c3238"/></linearGradient>
+<linearGradient id="gb-fr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a636c"/><stop offset="1" stop-color="#2a3036"/></linearGradient>
+<linearGradient id="gb-pa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7ebee"/></linearGradient>
+<linearGradient id="gb-pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d0d6"/><stop offset="1" stop-color="#aab3bb"/></linearGradient>
+<linearGradient id="gb-an" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8f0e6"/><stop offset="0.5" stop-color="#4fb9b3"/><stop offset="1" stop-color="#0c4f4c"/></linearGradient>
+<linearGradient id="gb-ls" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fd9cc" stop-opacity="0"/><stop offset="0.5" stop-color="#e6fffb" stop-opacity="1"/><stop offset="1" stop-color="#6fd9cc" stop-opacity="0"/></linearGradient>
+<radialGradient id="gb-lg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#6fd9cc" stop-opacity="0.55"/><stop offset="0.15" stop-color="#6fd9cc" stop-opacity="0.495"/><stop offset="0.3" stop-color="#6fd9cc" stop-opacity="0.374"/><stop offset="0.45" stop-color="#6fd9cc" stop-opacity="0.242"/><stop offset="0.6" stop-color="#6fd9cc" stop-opacity="0.132"/><stop offset="0.75" stop-color="#6fd9cc" stop-opacity="0.055"/><stop offset="0.88" stop-color="#6fd9cc" stop-opacity="0.015"/><stop offset="1" stop-color="#6fd9cc" stop-opacity="0.0"/></radialGradient>
+</defs>
+<ellipse cx="519.2" cy="1121.4" rx="576.0" ry="108.8" fill="url(#gb-sch)"/>
+<path d="M20.0 1140.6L20.0 891.0L20.0 745.8L20.0 995.4Z" fill="url(#gb-gks)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M20.0 1140.6L74.4 1140.6L74.4 891.0L20.0 891.0Z" fill="url(#gb-gk)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M20.0 891.0L74.4 891.0L74.4 745.8L20.0 745.8Z" fill="url(#gb-gks)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M925.6 1140.6L980.0 1140.6L980.0 891.0L925.6 891.0Z" fill="url(#gb-gk)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M925.6 891.0L980.0 891.0L980.0 745.8L925.6 745.8Z" fill="url(#gb-gks)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M74.4 1140.6L925.6 1140.6L925.6 891.0L74.4 891.0Z" fill="url(#gb-gv)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M74.4 891.0L925.6 891.0L925.6 745.8L74.4 745.8Z" fill="url(#gb-go)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M119.2 1099.6L880.8 1099.6L880.8 1077.2L119.2 1077.2Z" fill="url(#gb-sc)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M80.8 896.6L919.2 896.6" fill="none" stroke="#ffffff" stroke-width="3" opacity=".9"/>
+<path d="M93.6 936.4L906.4 936.4" fill="none" stroke="#9aa4ad" stroke-width="2" opacity=".55"/>
+<path d="M125.6 821.1L874.4 821.1L874.4 802.3L125.6 802.3Z" fill="url(#gb-sc)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M634.4 1045.6L813.6 1045.6L813.6 949.6L634.4 949.6Z" fill="url(#gb-an)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round" class="sc-geraet-licht"/>
+<path d="M647.2 969.1L756.0 969.1L756.0 959.5L647.2 959.5Z" fill="#ffffff" opacity=".6"/>
+<path d="M144.8 981.6L170.4 981.6L170.4 956.0L144.8 956.0Z" fill="#6fd9cc" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M106.4 807.6L893.6 807.6L893.6 309.3L106.4 309.3Z" fill="url(#gb-fa)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M125.6 795.3L125.6 309.3" fill="none" stroke="#8a959f" stroke-width="7" stroke-linecap="round"/>
+<path d="M874.4 795.3L874.4 309.3" fill="none" stroke="#8a959f" stroke-width="7" stroke-linecap="round"/>
+<path d="M295.2 343.0L704.8 343.0L704.8 52.4L295.2 52.4Z" fill="url(#gb-fa)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round"/>
+<path d="M304.8 52.4L695.2 52.4" fill="none" stroke="#6b757e" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<path d="M314.4 757.5L736.8 757.5L736.8 131.5L314.4 131.5Z" fill="url(#gb-pa)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round" opacity=".75" class="sc-blatt-im-fach"/>
+<path d="M288.8 783.1L711.2 783.1L711.2 157.1L288.8 157.1Z" fill="url(#gb-pa)" stroke="#3c4249" stroke-width="5" stroke-linejoin="round" opacity="1" class="sc-blatt-im-fach"/>
+<path d="M340.0 570.2L589.6 570.2" fill="none" stroke="#8b96a0" stroke-width="5" stroke-linecap="round" class="sc-blatt-im-fach"/>
+<path d="M340.0 495.1L634.4 495.1" fill="none" stroke="#8b96a0" stroke-width="5" stroke-linecap="round" class="sc-blatt-im-fach"/>
+<path d="M340.0 420.0L551.2 420.0" fill="none" stroke="#8b96a0" stroke-width="5" stroke-linecap="round" class="sc-blatt-im-fach"/>
+<path d="M340.0 344.9L615.2 344.9" fill="none" stroke="#8b96a0" stroke-width="5" stroke-linecap="round" class="sc-blatt-im-fach"/>
+<path d="M340.0 269.8L500.0 269.8" fill="none" stroke="#8b96a0" stroke-width="5" stroke-linecap="round" class="sc-blatt-im-fach"/>
+</svg>
               <div>
                 <div class="sc-geraet-name" id="geraet-name">Scanner</div>
                 <p class="sc-satz" id="geraet-satz">Sucht den Scanner.</p>

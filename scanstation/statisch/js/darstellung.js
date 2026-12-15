@@ -1,5 +1,5 @@
 // Darstellung: Hell, Dunkel oder System und drei Schriftgrößen, dauerhaft im Browser gespeichert. Die Mac-App ruft
-// dieselben Wege über ihr Menü Darstellung (window.scanstationDarstellung).
+// dieselben Wege über ihr Menü Darstellung (window.scanstationDarstellung) und erfährt jede Änderung (darstellung_melden).
 const THEMEN = ['hell', 'dunkel', 'system'];
 const SYMBOL = { hell: 'fa-sun', dunkel: 'fa-moon', system: 'fa-circle-half-stroke' };
 const NAME = { hell: 'Hell', dunkel: 'Dunkel', system: 'System' };
@@ -21,6 +21,8 @@ function anwenden() {
   document.querySelector('#groesser').disabled = schrift === SCHRIFT.at(-1);
   localStorage.setItem('sc-thema', thema);
   localStorage.setItem('sc-schrift', schrift);
+  // In der Mac-App geht die Titelleiste mit; im Browser gibt es diesen Weg nicht.
+  window.__TAURI_INTERNALS__?.invoke('darstellung_melden', { thema }).catch(() => {});
 }
 
 export const darstellung = {

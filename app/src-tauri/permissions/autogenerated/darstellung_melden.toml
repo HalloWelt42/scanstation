@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-darstellung-melden"
+description = "Enables the darstellung_melden command without any pre-configured scope."
+commands.allow = ["darstellung_melden"]
+
+[[permission]]
+identifier = "deny-darstellung-melden"
+description = "Denies the darstellung_melden command without any pre-configured scope."
+commands.deny = ["darstellung_melden"]
