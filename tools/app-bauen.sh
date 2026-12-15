@@ -10,6 +10,8 @@ rm -rf build/laden && mkdir -p build/laden
 cp app/laden/index.html build/laden/
 cp scanstation/statisch/symbol-voll.svg build/laden/
 cp node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2 node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2 build/laden/
+# Pfade des bauenden Rechners (Heimordner, Arbeitskopie) nicht ins Programm schreiben
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$PWD=/scanstation --remap-path-prefix=$HOME=/heim"
 (cd app && cargo test --quiet --manifest-path src-tauri/Cargo.toml && ../node_modules/.bin/tauri build --bundles app)
 # DMG direkt mit hdiutil: das Gestaltungsskript von Tauri steuert den Finder und scheitert, wenn er das Abbild festhält
 BUNDLE=app/src-tauri/target/release/bundle
