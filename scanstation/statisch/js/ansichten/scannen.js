@@ -6,6 +6,8 @@ import { melden, versuchen } from '../meldungen.js';
 import { loeschenMitVorschau, menueSchliessen, menueUmschalten, ortFenster } from '../dialoge.js';
 import { appsLaden } from '../laden.js';
 import { NUR_HIER, istApp, ortZu, ortSymbol, zielSicht } from '../ziele.js';
+import { seitenblickAuffrischen, seitenblickOeffnen } from '../seitenblick.js';
+import { amMac, stapelImFinder } from '../mac.js';
 
 const $ = (s) => document.querySelector(s);
 const WEG = {
@@ -118,7 +120,8 @@ function fortschrittZeichnen() {
 
 function blattHtml(stapel, seite, n) {
   const stand = `${seite.datei}-${seite.bytes}-${seite.breite}x${seite.hoehe}`;
-  return `<div class="sc-blatt" data-nummer="${n}" aria-selected="${gewaehlt.has(n)}" draggable="${ordnen}" title="Doppelklick öffnet die Seite">
+  return `<div class="sc-blatt" data-nummer="${n}" aria-selected="${gewaehlt.has(n)}" draggable="${ordnen}" title="Klick wählt, Doppelklick zeigt die Seite groß">
+    <button class="sc-blatt-lupe" type="button" data-lupe title="Seite groß ansehen"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
     <div class="papier echt"><img src="${adressen.vorschau(stapel.kennung, n, stand)}" alt="Seite ${n}" loading="lazy" draggable="false"></div>
     <div class="sc-blatt-fuss"><b class="zahl">${n}</b><span class="seite-art">${SEITE_ART[seite.seite] ?? ''}</span><span class="zahl">${groesse(seite.bytes)}</span></div></div>`;
 }
@@ -154,6 +157,7 @@ function werkzeugeZeichnen(stapel) {
     laden.removeAttribute('href');
     laden.setAttribute('aria-disabled', 'true');
   }
+  $('#stapel-finder').hidden = !amMac || !seiten;
   const ziel = stapel?.ziel;
   const weiter = $('#weitergeben');
   weiter.disabled = laeuft || !seiten || !ziel || ziel === NUR_HIER;
@@ -162,6 +166,7 @@ function werkzeugeZeichnen(stapel) {
 
 export function zeichnen() {
   const stapel = gezeigterStapel();
+  seitenblickAuffrischen(stapel);
   if (stapel?.kennung !== zeichnen.letzter) {
     gewaehlt = new Set();
     ordnen = false;
@@ -281,6 +286,7 @@ export function einrichten() {
   const feld = $('#seiten');
   feld.addEventListener('click', (e) => {
     const blatt = e.target.closest('.sc-blatt[data-nummer]');
+    if (blatt && e.target.closest('[data-lupe]')) { seitenblickOeffnen(gezeigterStapel(), Number(blatt.dataset.nummer)); return; }
     if (!blatt || ordnen) return;
     const n = Number(blatt.dataset.nummer);
     if (gewaehlt.has(n)) gewaehlt.delete(n); else gewaehlt.add(n);
@@ -289,9 +295,10 @@ export function einrichten() {
   feld.addEventListener('dblclick', (e) => {
     const blatt = e.target.closest('.sc-blatt[data-nummer]');
     const stapel = gezeigterStapel();
-    if (blatt && stapel) window.open(adressen.seite(stapel.kennung, Number(blatt.dataset.nummer)), '_blank', 'noopener');
+    if (blatt && stapel && !e.target.closest('[data-lupe]')) seitenblickOeffnen(stapel, Number(blatt.dataset.nummer));
   });
   ziehenEinrichten(feld);
+  $('#stapel-finder').onclick = () => { const s = gezeigterStapel(); if (s) stapelImFinder(s); };
 
   $('#drehen').onclick = async () => {
     const stapel = gezeigterStapel();

@@ -145,6 +145,7 @@
             <button class="knopf" type="button" id="ordnen" aria-pressed="false" disabled><i class="fa-solid fa-arrow-down-up-across-line"></i><span>Ordnen</span></button>
             <button class="knopf gefahr" type="button" id="seiten-loeschen" disabled><i class="fa-solid fa-trash-can"></i><span>Löschen</span></button>
             <div class="rechts">
+              <button class="knopf" type="button" id="stapel-finder" hidden><i class="fa-solid fa-folder-open"></i><span>Im Finder</span></button>
               <a class="knopf" id="herunterladen" aria-disabled="true"><i class="fa-solid fa-download"></i><span>Herunterladen</span></a>
               <button class="knopf haupt" type="button" id="weitergeben" disabled><i class="fa-solid fa-paper-plane"></i><span>Weitergeben</span></button>
             </div>
@@ -282,6 +283,24 @@
       <div class="sc-dialog-fuss">
         <div class="rechts"><button class="knopf still" type="button" data-zu>Abbrechen</button><button class="knopf haupt gefahr-haupt" type="button" id="loeschen-ja"><i class="fa-solid fa-trash-can"></i><span>Endgültig löschen</span></button></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Seite ansehen: groß, blättern, vergrößern (js/seitenblick.js) -->
+  <div class="sc-blick-grund" id="seitenblick" hidden>
+    <div class="sc-blick" role="dialog" aria-label="Seite ansehen">
+      <div class="sc-blick-kopf">
+        <button class="knopf still rund" type="button" id="blick-zurueck" title="Vorige Seite"><i class="fa-solid fa-chevron-left"></i></button>
+        <b class="zahl" id="blick-zahl"></b>
+        <button class="knopf still rund" type="button" id="blick-vor" title="Nächste Seite"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="rechts">
+          <button class="knopf still rund" type="button" id="blick-kleiner" title="Kleiner"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+          <button class="knopf still sc-blick-mass" type="button" id="blick-ganz" title="Ganze Seite oder Breite"><span id="blick-mass">Ganz</span></button>
+          <button class="knopf still rund" type="button" id="blick-groesser" title="Größer"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+          <button class="knopf still rund" type="button" id="blick-schliessen" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="sc-blick-flaeche ganz" id="blick-flaeche"><img id="blick-bild" alt="" draggable="false"></div>
     </div>
   </div>
 

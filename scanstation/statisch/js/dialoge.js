@@ -3,6 +3,7 @@ import { api, Fehler } from './schnittstelle.js';
 import { groesse, h } from './format.js';
 import { melden } from './meldungen.js';
 import { adresseEingetragen, ortwahlZeigen } from './ortwahl.js';
+import { lage } from './lage.js';
 
 // -- Menüs: eines offen, Klick daneben oder Escape schließt ------------------------------------------------------------
 
@@ -207,7 +208,7 @@ export function ortFenster(ort = null, fertig = null) {
   form.benutzer.value = ort?.benutzer ?? '';
   form.passwort.placeholder = ort?.hat_passwort ? 'gespeichert, leer lassen zum Behalten' : '';
   form.muster.value = ort?.muster ?? '{jahr}/{monat}/{tag} {uhrzeit}';
-  form.standard.checked = ort?.standard ?? false;
+  form.standard.checked = ort?.standard ?? !lage.orte.length;   // der erste Ort wird Standard, sonst bleibt alles nur hier
   form.querySelector('#ort-titel span').textContent = ort ? 'Speicherort ändern' : 'Speicherort hinzufügen';
   form.querySelector('#ort-titel i').className = 'fa-solid ' + (ort ? 'fa-pen' : 'fa-folder-plus');
   form.querySelector('#ort-speichern span').textContent = ort ? 'Speichern' : 'Hinzufügen';

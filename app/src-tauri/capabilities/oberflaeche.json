@@ -1,8 +1,18 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "oberflaeche",
-  "description": "Die Oberfläche des eigenen Dienstes darf der App nur ihre Darstellung melden, damit die Titelleiste Hell oder Dunkel mitgeht. Sonst nichts: kein Dateizugriff, kein Öffnen, keine Fenster.",
-  "windows": ["main"],
-  "remote": { "urls": ["http://127.0.0.1:*/*"] },
-  "permissions": ["allow-darstellung-melden"]
+  "description": "Die Oberfläche des eigenen Dienstes darf der App ihre Darstellung melden (Titelleiste Hell oder Dunkel) und Ordner von Speicherorten und Stapeln im Finder zeigen lassen. Sonst nichts: kein Dateizugriff, keine Fenster.",
+  "windows": [
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:*/*"
+    ]
+  },
+  "permissions": [
+    "allow-darstellung-melden",
+    "allow-finder-zeigen",
+    "allow-stapel-zeigen"
+  ]
 }

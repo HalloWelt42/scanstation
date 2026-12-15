@@ -6,6 +6,7 @@ import { FARBE, groesse, h, seitenZahl, zeitpunkt } from '../format.js';
 import { melden, versuchen } from '../meldungen.js';
 import { loeschenMitVorschau, menueSchliessen, menueUmschalten, ortFenster } from '../dialoge.js';
 import { istApp, ortArtName, ortSymbol, ortZu, zielSicht } from '../ziele.js';
+import { amMac, imFinder, ortImFinderMoeglich, stapelImFinder } from '../mac.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -27,6 +28,7 @@ function orteZeichnen() {
       ${o.kennung === standard ? '<span class="zustand gut">Standard</span>' : '<span></span>'}
       <div class="sc-mehr"><button class="knopf still rund" type="button" title="Mehr" data-mehr><i class="fa-solid fa-ellipsis"></i></button>
         <div class="sc-menue" role="menu" hidden>
+          ${ortImFinderMoeglich(o) ? '<button type="button" data-aktion="finder"><i class="fa-solid fa-folder-open"></i><span>Im Finder zeigen</span></button>' : ''}
           <button type="button" data-aktion="aendern"><i class="fa-solid fa-pen"></i><span>Ändern</span></button>
           <button type="button" data-aktion="standard" ${o.kennung === standard ? 'disabled' : ''}><i class="fa-solid fa-star"></i><span>Als Standard</span></button>
           <div class="sc-menue-trenner"></div>
@@ -58,6 +60,7 @@ function stapelHtml(s) {
     <div class="sc-stapel-tasten"><button class="knopf" type="button" data-aktion="oeffnen"><i class="fa-solid fa-folder-open"></i><span>Öffnen</span></button>
       <div class="sc-mehr"><button class="knopf still rund" type="button" title="Mehr" data-mehr><i class="fa-solid fa-ellipsis"></i></button>
         <div class="sc-menue" role="menu" hidden>
+          ${amMac ? '<button type="button" data-aktion="finder"><i class="fa-solid fa-folder-open"></i><span>Im Finder zeigen</span></button>' : ''}
           ${s.anzahl ? `<a class="sc-menue-link" href="${adressen.pdf(s.kennung)}" download><i class="fa-solid fa-download"></i><span>Als PDF laden</span></a>` : ''}
           ${s.anzahl ? lage.orte.filter((o) => o.stand?.erreichbar !== false).map((o) =>
             `<button type="button" data-aktion="ablegen" data-ort="${h(o.kennung)}"><i class="${ortSymbol(o)}"></i><span>In ${h(o.name)} ablegen</span></button>`).join('') : ''}
@@ -83,6 +86,7 @@ export function zeichnen() {
 async function ortHandeln(aktion, kennung) {
   const ort = lage.orte.find((o) => o.kennung === kennung);
   if (aktion === 'aendern') ortFenster(ort);
+  if (aktion === 'finder') imFinder(ort.adresse);
   if (aktion === 'standard') {
     const e = await versuchen(() => api.aendern({ ziel: kennung }), `${ort.name} ist jetzt Standard`);
     if (e) setzen({ einstellungen: e });
@@ -94,6 +98,7 @@ async function ortHandeln(aktion, kennung) {
 
 async function stapelHandeln(aktion, kennung, knopf) {
   const s = lage.stapelListe.find((x) => x.kennung === kennung);
+  if (aktion === 'finder') stapelImFinder(s);
   if (aktion === 'oeffnen') {
     setzen({ gezeigt: kennung, ansicht: 'scannen' });
   }

@@ -6,6 +6,7 @@
 
 mod dienst;
 mod einstellung;
+mod finder;
 mod menue;
 
 use std::path::Path;
@@ -51,6 +52,18 @@ fn eigene_seite(ziel: &Url, port: u16) -> bool {
 
 fn nach_aussen(ziel: &Url) -> bool {
     matches!(ziel.scheme(), "http" | "https" | "mailto")
+}
+
+/// Öffnet einen Ordner eines Speicherorts oder einen abgelegten Stapel im Finder (Taste "Im Finder").
+#[tauri::command]
+fn finder_zeigen(pfad: String) -> Result<(), String> {
+    finder::zeigen(&finder::ziel(&pfad, &dirs::home_dir().unwrap_or_default())?)
+}
+
+/// Öffnet den Ordner eines Stapels in der Ablage der Scanstation im Finder.
+#[tauri::command]
+fn stapel_zeigen(kennung: String) -> Result<(), String> {
+    finder::zeigen(&finder::Ziel::Ordner(finder::stapel_ordner(&einstellung::datenordner(), &kennung)?))
 }
 
 fn fehler_zeigen(fenster: &WebviewWindow, text: &str) {
@@ -115,7 +128,7 @@ pub fn starten() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(Dienst::default())
         .manage(Startfehler::default())
-        .invoke_handler(tauri::generate_handler![darstellung_melden])
+        .invoke_handler(tauri::generate_handler![darstellung_melden, finder_zeigen, stapel_zeigen])
         .menu(menue::bauen)
         .on_menu_event(|app, ereignis| {
             let port = app.try_state::<Einstellung>().map(|e| e.eigene_adresse());

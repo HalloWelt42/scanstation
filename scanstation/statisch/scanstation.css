@@ -374,6 +374,28 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-ordner-leer { padding: 14px; font-size: var(--klein); color: var(--text-3); text-align: center; }
 @media (max-width: 760px) { #ordner-neu span { display: none; } }
 
+/* Seite ansehen */
+.sc-blick-grund { position: fixed; inset: 0; z-index: 60; display: grid; padding: var(--a3); background: rgba(18, 16, 14, .72); }
+.sc-blick-grund[hidden] { display: none; }
+.sc-blick { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; overflow: hidden; background: var(--flaeche);
+  border: 1px solid var(--rand); border-radius: var(--r3); box-shadow: var(--schatten-schwebend); }
+.sc-blick-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-block-end: 1px solid var(--rand); }
+.sc-blick-kopf .rechts { margin-inline-start: auto; display: flex; gap: 4px; align-items: center; }
+.sc-blick-kopf .zahl { padding-inline: 6px; }
+.knopf.sc-blick-mass { min-inline-size: 5.5em; }
+.sc-blick-flaeche { overflow: auto; padding: 16px; background: var(--mulde); cursor: grab; touch-action: pan-x pan-y; }
+.sc-blick-flaeche.zieht { cursor: grabbing; }
+.sc-blick-flaeche img { display: block; margin-inline: auto; max-inline-size: none; background: var(--papier); box-shadow: var(--schatten); user-select: none; }
+.sc-blick-flaeche.ganz { display: grid; place-items: center; cursor: zoom-in; }
+.sc-blick-flaeche { container-type: size; }
+.sc-blick-flaeche.ganz img { max-inline-size: 100cqi; max-block-size: 100cqh; inline-size: auto; block-size: auto; }
+.sc-blatt { position: relative; }
+.sc-blatt-lupe { position: absolute; z-index: 2; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; inline-size: 32px;
+  block-size: 32px; border: 1px solid var(--rand); border-radius: var(--r2); background: var(--flaeche); color: var(--text-2); cursor: zoom-in;
+  box-shadow: var(--schatten); }
+.sc-blatt-lupe:hover, .sc-blatt-lupe:focus-visible { outline: none; color: var(--akzent); background: var(--flaeche-2); }
+@media (max-width: 760px) { .sc-blick-grund { padding: 0; } .sc-blick { border-radius: 0; } .sc-blick-flaeche { padding: 8px; } }
+
 /* ═══ Echte Seiten, Meldungen, Löschen (App) ═══ */
 .papier.echt::before, .papier.echt::after { display: none; }
 .papier.echt { background: var(--papier); }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stapel-zeigen"
+description = "Enables the stapel_zeigen command without any pre-configured scope."
+commands.allow = ["stapel_zeigen"]
+
+[[permission]]
+identifier = "deny-stapel-zeigen"
+description = "Denies the stapel_zeigen command without any pre-configured scope."
+commands.deny = ["stapel_zeigen"]
