@@ -1,0 +1,9 @@
+{
+  "name": "scanstation-oberflaeche",
+  "private": true,
+  "description": "Schrift und Symbole der Oberfläche; ohne Bauschritt, der Dienst liefert sie aus node_modules aus",
+  "dependencies": {
+    "@fontsource/barlow": "^5.2.0",
+    "@fortawesome/fontawesome-free": "7.3.1"
+  }
+}

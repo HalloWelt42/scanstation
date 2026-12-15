@@ -48,9 +48,12 @@ Alle Rechte vorbehalten.
 
    Diese Software nutzt folgende Open-Source-Bibliotheken:
    - FastAPI, Starlette, Uvicorn, HTTPX (BSD-3-Clause)
-   - Pydantic, tomli-w (MIT)
-   - NumPy (BSD-3-Clause)
-   - FFmpeg, als eigenständiges Programm aufgerufen (LGPL/GPL)
+   - Pydantic (MIT)
+   - Pillow (MIT-CMU)
+   - smbprotocol (MIT)
+   - keyring (MIT)
+   - Font Awesome Free (Symbole CC BY 4.0, Schriften SIL OFL 1.1, Code MIT)
+   - Barlow (SIL OFL 1.1)
 
    Die jeweiligen Lizenzen dieser Komponenten bleiben unberührt.
 

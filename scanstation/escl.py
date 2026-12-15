@@ -1,5 +1,5 @@
 """eSCL über HTTP: Fähigkeiten, Zustand, Auftrag, Seiten holen, Abbrechen. Ohne Treiber, gleich über USB (ippusbd des
-Macs am Rechner selbst) und WLAN. Abläufe und Messwerte stehen in Klartext docs/recherche/15-scanner-ads1800w.md.
+Macs am Rechner selbst) und WLAN. Abläufe und Messwerte stehen in docs/ESCL.md.
 
     GET  /eSCL/ScannerCapabilities       Fähigkeiten (XML)
     GET  /eSCL/ScannerStatus             pwg:State Idle|Processing|Stopped, scan:AdfState ScannerAdf…

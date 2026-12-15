@@ -4,6 +4,4 @@ __pycache__/
 .pytest_cache/
 proben/
 node_modules/
-oberflaeche/dist/
-scanstation/statisch/
 app/src-tauri/target/

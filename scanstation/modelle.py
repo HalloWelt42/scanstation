@@ -182,6 +182,10 @@ class Reihenfolge(Modell):
     seiten: list[int]          # neue Folge als Nummern ab 1
 
 
+class ZielWahl(Modell):
+    ziel: str                  # "ablage", "app:<Name>" oder Kennung eines Speicherorts
+
+
 class Drehen(Modell):
     grad: Literal[90, 180, 270] = 90
 
@@ -251,6 +255,7 @@ class Einstellungen(Modell):
     abfrage_s: float = Field(1.0, ge=0.3, le=10)   # wie oft der Einzug abgefragt wird
     warten_nach_ende_s: float = Field(4.0, ge=0, le=60)   # Ruhe nach einem Scan, bevor Automatik neu startet
     orte: list[Ort] = []
+    offen: bool = True                        # Schnittstelle im Heimnetz offen; aus: nur noch an diesem Mac
 
 
 class EinstellungenAenderung(Modell):
@@ -260,6 +265,7 @@ class EinstellungenAenderung(Modell):
     scanner: list[str] | None = None
     abfrage_s: float | None = Field(None, ge=0.3, le=10)
     warten_nach_ende_s: float | None = Field(None, ge=0, le=60)
+    offen: bool | None = None
 
 
 class App(Modell):

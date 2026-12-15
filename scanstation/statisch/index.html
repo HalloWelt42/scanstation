@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="de" data-theme="hell" data-schrift="klein">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scanstation</title>
+  <link rel="icon" href="symbol.svg" type="image/svg+xml">
+  <!-- Oberfläche der Scanstation nach Entwurf 01 (HELF-504). Alles Bewegliche füllen die Module unter js/ aus der
+       Schnittstelle /api/v1; dieses Gerüst hält nur, was fest steht. -->
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="scanstation.css">
+  <script>
+    // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt (gleiche Schlüssel wie js/darstellung.js)
+    (() => {
+      const t = localStorage.getItem('sc-thema') || 'system', s = localStorage.getItem('sc-schrift') || 'klein';
+      const dunkel = t === 'dunkel' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dunkel ? 'dunkel' : 'hell';
+      document.documentElement.dataset.schrift = s;
+    })();
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="sc-app">
+  <header class="sc-kopf">
+    <div class="sc-marke"><span class="sc-marke-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h10l1 6H6z" fill="currentColor" opacity=".55"/><path d="M4 8h16l1.2 8H2.8z" fill="currentColor"/><path d="M2.8 17h18.4l.8 4H2z" fill="currentColor" opacity=".7"/></svg></span>Scanstation</div>
+    <nav class="sc-tabs" aria-label="Bereiche">
+      <a href="?ansicht=scannen" data-ansicht="scannen"><i class="fa-solid fa-file-import"></i><span>Scannen</span></a>
+      <a href="?ansicht=ablage" data-ansicht="ablage"><i class="fa-solid fa-layer-group"></i><span>Ablage</span></a>
+      <a href="?ansicht=anbinden" data-ansicht="anbinden"><i class="fa-solid fa-plug"></i><span>Anbinden</span></a>
+      <a href="?ansicht=geraet" data-ansicht="geraet"><i class="fa-solid fa-circle-info"></i><span>Gerät</span></a>
+    </nav>
+    <div class="sc-kopf-rechts">
+      <span class="zustand aus" id="kopf-zustand">Verbindet</span>
+      <button class="knopf still rund" type="button" id="thema" title="System"><i class="fa-solid fa-circle-half-stroke"></i></button>
+      <button class="knopf still rund" type="button" id="kleiner" title="Schrift kleiner">A−</button>
+      <button class="knopf still rund" type="button" id="groesser" title="Schrift größer">A+</button>
+    </div>
+  </header>
+
+  <main class="sc-inhalt">
+
+    <!-- ══════ Scannen ══════ -->
+    <section class="sc-seite" data-seite="scannen">
+      <div class="sc-scannen">
+        <div class="sc-links">
+          <div class="karte">
+            <div class="karte-inhalt sc-geraet">
+              <svg viewBox="0 0 120 96" aria-hidden="true">
+                <!-- Einzugsscanner: Fach oben mit Blatt, Körper, Ablage vorne -->
+                <path d="M34 4 L84 4 L90 36 L28 36 Z" fill="var(--obj-front)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round" class="sc-blatt-im-fach"/>
+                <path d="M40 12 H72 M39 18 H80 M38 24 H66" stroke="var(--obj-tief)" stroke-width="2" stroke-linecap="round" class="sc-blatt-im-fach"/>
+                <path d="M24 26 L96 26 L100 34 L20 34 Z" fill="var(--obj-tief)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M18 30 L102 30 L108 70 L12 70 Z" fill="var(--obj-koerper)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M22 36 H98" stroke="var(--obj-tief)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="94" cy="58" r="4.5" fill="var(--obj-akzent)" class="sc-geraet-licht"/>
+                <path d="M12 70 L108 70 L114 86 L6 86 Z" fill="var(--obj-front)" stroke="var(--obj-linie)" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <div>
+                <div class="sc-geraet-name" id="geraet-name">Scanner</div>
+                <p class="sc-satz" id="geraet-satz">Sucht den Scanner.</p>
+                <div class="sc-wege" id="geraet-wege"></div>
+              </div>
+            </div>
+            <div class="sc-start">
+              <div class="segment" role="group" aria-label="Betriebsart" id="betriebsart">
+                <button type="button" aria-pressed="false" data-wert="automatisch"><i class="fa-solid fa-wand-magic-sparkles"></i>Automatisch</button>
+                <button type="button" aria-pressed="false" data-wert="knopf"><i class="fa-solid fa-hand-pointer"></i>Per Knopf</button>
+              </div>
+              <button class="knopf haupt gross" type="button" id="scannen" disabled><i class="fa-solid fa-file-import"></i><span>Jetzt scannen</span></button>
+              <div class="sc-start-hinweis" id="start-hinweis"><i class="fa-solid fa-circle-info"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="karte">
+            <div class="karte-kopf"><h2><i class="fa-solid fa-sliders"></i>Einstellungen</h2>
+              <div class="rechts"><button class="knopf still" type="button" id="standard"><i class="fa-solid fa-rotate-left"></i><span>Standard</span></button></div></div>
+            <div class="karte-inhalt sc-einstellungen">
+              <div class="sc-zeile"><span>Seiten</span>
+                <div class="segment" data-feld="seiten"><button type="button" data-wert="einseitig">Einseitig</button><button type="button" data-wert="beidseitig">Beidseitig</button></div></div>
+              <div class="sc-zeile"><span>Farbe</span>
+                <div class="segment" data-feld="farbe"><button type="button" data-wert="auto">Auto</button><button type="button" data-wert="farbe">Farbe</button><button type="button" data-wert="grau">Grau</button><button type="button" data-wert="sw">S/W</button></div></div>
+              <div class="sc-zeile"><span>Auflösung</span>
+                <div class="segment" data-feld="dpi" id="dpi-wahl"></div></div>
+              <div class="sc-zeile"><span>Format</span>
+                <div class="segment" data-feld="format"><button type="button" data-wert="jpeg">JPEG</button><button type="button" data-wert="pdf">PDF</button></div></div>
+              <div class="sc-trenner"></div>
+              <label class="schalter"><span>Leere Seiten weglassen</span><input type="checkbox" data-feld="leere_weglassen"><span class="schalter-bahn"></span></label>
+              <label class="schalter"><span>Zuschneiden &amp; gerade rücken</span><input type="checkbox" data-feld="zuschneiden"><span class="schalter-bahn"></span></label>
+              <label class="schalter"><span>Doppeleinzug erkennen</span><input type="checkbox" data-feld="doppeleinzug"><span class="schalter-bahn"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="karte">
+          <div class="karte-kopf">
+            <h2><i class="fa-solid fa-layer-group"></i>Stapel</h2><span class="still zahl" id="stapel-zahl"></span>
+            <div class="rechts"><div class="sc-ziel-wahl"><button class="knopf sc-ziel-knopf" type="button" title="Wohin der Stapel geht" id="ziel-knopf"><i class="fa-solid fa-box-archive"></i><span>Nur hier</span><i class="fa-solid fa-chevron-down leise"></i></button>
+              <div class="sc-menue" id="ziel-menue" role="menu" hidden></div></div><button class="knopf" type="button" id="neuer-stapel"><i class="fa-solid fa-plus"></i><span>Neuer Stapel</span></button></div>
+          </div>
+          <div class="sc-fortschritt" id="fortschritt" hidden>
+            <i class="fa-solid fa-spinner fa-spin-pulse"></i>
+            <div><b class="zahl" id="fortschritt-text"></b><div class="sc-balken"><span id="fortschritt-balken"></span></div></div>
+            <button class="knopf" type="button" id="abbrechen"><i class="fa-solid fa-xmark"></i><span>Abbrechen</span></button>
+          </div>
+          <div class="sc-werkzeuge">
+            <button class="knopf" type="button" id="drehen" disabled><i class="fa-solid fa-rotate-right"></i><span>Drehen</span></button>
+            <button class="knopf" type="button" id="ordnen" aria-pressed="false" disabled><i class="fa-solid fa-arrow-down-up-across-line"></i><span>Ordnen</span></button>
+            <button class="knopf gefahr" type="button" id="seiten-loeschen" disabled><i class="fa-solid fa-trash-can"></i><span>Löschen</span></button>
+            <div class="rechts">
+              <a class="knopf" id="herunterladen" aria-disabled="true"><i class="fa-solid fa-download"></i><span>Herunterladen</span></a>
+              <button class="knopf haupt" type="button" id="weitergeben" disabled><i class="fa-solid fa-paper-plane"></i><span>Weitergeben</span></button>
+            </div>
+          </div>
+          <div class="sc-seiten" id="seiten"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════ Ablage ══════ -->
+    <section class="sc-seite" data-seite="ablage" hidden>
+      <div class="karte">
+        <div class="karte-kopf"><h2><i class="fa-solid fa-hard-drive"></i>Speicherorte</h2><span class="still">wo Stapel liegen</span>
+          <div class="rechts"><button class="knopf" type="button" id="ort-neu"><i class="fa-solid fa-plus"></i><span>Ort hinzufügen</span></button></div></div>
+        <div class="sc-orte" id="orte"></div>
+      </div>
+      <div class="karte">
+        <div class="karte-kopf"><h2><i class="fa-solid fa-layer-group"></i>Ablage</h2><span class="still zahl" id="ablage-zahl"></span>
+          <div class="rechts"><span class="still">bleibt, bis du löschst</span></div></div>
+        <div class="sc-liste" id="ablage"></div>
+      </div>
+    </section>
+
+    <!-- ══════ Anbinden ══════ -->
+    <section class="sc-seite" data-seite="anbinden" hidden>
+      <div class="sc-zwei">
+        <div class="sc-links">
+          <div class="karte">
+            <div class="karte-kopf"><h2><i class="fa-solid fa-plug"></i>Offen im Heimnetz</h2>
+              <div class="rechts"><label class="schalter"><span class="still" id="offen-text">an</span><input type="checkbox" id="offen"><span class="schalter-bahn"></span></label></div></div>
+            <div class="karte-inhalt" style="display: grid; gap: 14px">
+              <p class="still" style="margin: 0" id="offen-satz">Jedes Gerät und jede App im Heimnetz kann den Scanner über diese Adresse nutzen und steuern, ohne Anmeldung.</p>
+              <div class="sc-adresse"><code id="adresse"></code><button class="knopf still" type="button" id="kopieren"><i class="fa-regular fa-copy"></i><span>Kopieren</span></button></div>
+              <ol class="sc-schritte">
+                <li><div><b>Adresse eintragen</b><br><span class="still">In der App unter Scanner die Adresse oben einsetzen.</span></div></li>
+                <li><div><b>Prüfen</b><br><span class="still">Die App fragt den Zustand ab und zeigt den Scanner.</span></div></li>
+                <li><div><b>Scannen</b><br><span class="still">Die App startet selbst oder holt fertige Stapel ab.</span></div></li>
+              </ol>
+            </div>
+          </div>
+          <div class="karte">
+            <div class="karte-kopf"><h2><i class="fa-solid fa-cubes"></i>Angebundene Apps</h2><span class="still zahl" id="apps-zahl"></span></div>
+            <div class="karte-inhalt sc-apps" id="apps"></div>
+          </div>
+        </div>
+        <div class="karte">
+          <div class="karte-kopf"><h2><i class="fa-solid fa-code"></i>API</h2><span class="still">JSON, live als Ereignisse</span>
+            <div class="rechts"><a class="knopf" href="https://github.com/HalloWelt42/scanstation/blob/main/docs/SCHNITTSTELLE.md" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i><span>Ganze Beschreibung</span></a></div></div>
+          <div class="karte-inhalt" style="display: grid; gap: 14px">
+            <table class="sc-wegtabelle">
+              <tr><td><span class="sc-art">GET</span></td><td><code>/api/v1/zustand</code><br><span class="still">Scanner da, Papier, läuft, Betriebsart</span></td></tr>
+              <tr><td><span class="sc-art">GET</span></td><td><code>/api/v1/faehigkeiten</code><br><span class="still">Auflösungen, Farben, Formate, Seiten</span></td></tr>
+              <tr><td><span class="sc-art post">POST</span></td><td><code>/api/v1/scans</code><br><span class="still">Scan starten mit Einstellungen, gibt die Stapelnummer</span></td></tr>
+              <tr><td><span class="sc-art">GET</span></td><td><code>/api/v1/stapel/{id}</code><br><span class="still">Seiten mit Größe und Art</span></td></tr>
+              <tr><td><span class="sc-art">GET</span></td><td><code>/api/v1/stapel/{id}/seiten/{n}</code><br><span class="still">eine Seite als Bild, ganz als PDF unter <code>/api/v1/stapel/{id}/pdf</code></span></td></tr>
+              <tr><td><span class="sc-art">GET</span></td><td><code>/api/v1/ereignisse</code><br><span class="still">Papier eingelegt, Seite fertig, Stapel fertig</span></td></tr>
+              <tr><td><span class="sc-art del">DELETE</span></td><td><code>/api/v1/scans/aktuell</code><br><span class="still">laufenden Scan abbrechen</span></td></tr>
+            </table>
+            <pre class="sc-beispiel"><code id="beispiel"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════ Gerät ══════ -->
+    <section class="sc-seite" data-seite="geraet" hidden>
+      <div class="sc-zwei">
+        <div class="karte">
+          <div class="karte-kopf"><h2><i class="fa-solid fa-circle-info"></i><span id="geraet-titel">Scanner</span></h2><span class="zustand aus" id="geraet-zustand">nicht da</span></div>
+          <div class="karte-inhalt" style="display: grid; gap: 16px">
+            <dl class="sc-angaben" id="angaben"></dl>
+            <div><a class="knopf" id="verwaltung" target="_blank" rel="noopener" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Geräteverwaltung</span></a></div>
+          </div>
+        </div>
+        <div class="karte">
+          <div class="karte-kopf"><h2><i class="fa-solid fa-list-check"></i>Kann</h2></div>
+          <div class="karte-inhalt sc-faehig" id="faehig"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Speicherort hinzufügen oder ändern -->
+  <div class="sc-dialog-grund" id="ort-dialog" hidden>
+    <form class="sc-dialog" role="dialog" aria-labelledby="ort-titel" id="ort-formular">
+      <div class="karte-kopf"><h2 id="ort-titel"><i class="fa-solid fa-folder-plus"></i><span>Speicherort hinzufügen</span></h2>
+        <div class="rechts"><button class="knopf still rund" type="button" title="Schließen" data-zu><i class="fa-solid fa-xmark"></i></button></div></div>
+      <div class="karte-inhalt sc-formular">
+        <div class="segment sc-ort-arten" role="group" aria-label="Art" id="ort-art">
+          <button type="button" data-wert="ordner"><i class="fa-solid fa-folder"></i>Ordner</button>
+          <button type="button" data-wert="smb"><i class="fa-solid fa-server"></i>NAS (SMB)</button>
+          <button type="button" data-wert="webdav"><i class="fa-solid fa-cloud"></i>WebDAV</button>
+        </div>
+        <label class="sc-feld"><span>Name</span><input type="text" name="name" required maxlength="60"></label>
+        <label class="sc-feld"><span>Adresse</span><input type="text" name="adresse" required><small id="ort-adresse-hilfe"></small></label>
+        <div class="sc-feld-zwei" id="ort-zugang">
+          <label class="sc-feld"><span>Benutzer</span><input type="text" name="benutzer" autocomplete="off"></label>
+          <label class="sc-feld"><span>Passwort</span><input type="password" name="passwort" autocomplete="new-password"></label>
+        </div>
+        <label class="sc-feld"><span>Unterordner je Stapel</span><input type="text" name="muster"><small id="ort-muster-probe"></small></label>
+        <label class="schalter"><span>Als Standard für neue Stapel</span><input type="checkbox" name="standard"><span class="schalter-bahn"></span></label>
+        <div class="sc-hinweis info" id="ort-pruefung" hidden><i class="fa-solid fa-circle-check"></i><div><b></b><br><span class="still"></span></div></div>
+      </div>
+      <div class="sc-dialog-fuss">
+        <button class="knopf" type="button" id="ort-pruefen"><i class="fa-solid fa-plug-circle-check"></i><span>Prüfen</span></button>
+        <div class="rechts"><button class="knopf still" type="button" data-zu>Abbrechen</button><button class="knopf haupt" type="submit" id="ort-speichern"><i class="fa-solid fa-check"></i><span>Hinzufügen</span></button></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Löschen erst nach Vorschau: was, wie viel, wo (Antwort 428 der Schnittstelle) -->
+  <div class="sc-dialog-grund" id="loeschen-dialog" hidden>
+    <div class="sc-dialog" role="alertdialog" aria-labelledby="loeschen-titel">
+      <div class="karte-kopf"><h2 id="loeschen-titel"><i class="fa-solid fa-trash-can"></i><span></span></h2>
+        <div class="rechts"><button class="knopf still rund" type="button" title="Schließen" data-zu><i class="fa-solid fa-xmark"></i></button></div></div>
+      <div class="karte-inhalt sc-formular" id="loeschen-folgen"></div>
+      <div class="sc-dialog-fuss">
+        <div class="rechts"><button class="knopf still" type="button" data-zu>Abbrechen</button><button class="knopf haupt gefahr-haupt" type="button" id="loeschen-ja"><i class="fa-solid fa-trash-can"></i><span>Endgültig löschen</span></button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sc-meldungen" id="meldungen" aria-live="polite"></div>
+</div>
+</body>
+</html>

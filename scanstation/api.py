@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from datetime import datetime
 from collections.abc import AsyncIterator
 
@@ -19,7 +20,7 @@ from .apps import Apps
 from .einstellungen import Einstellungsquelle
 from .escl import EsclFehler
 from .fassung import fassung
-from .modelle import (Abgeholt, Drehen, Einstellungen, EinstellungenAenderung, Ort, OrtDaten, OrtSicht, OrtStand,
+from .modelle import (Abgeholt, Drehen, ZielWahl, Einstellungen, ScanEinstellungen, EinstellungenAenderung, Ort, OrtDaten, OrtSicht, OrtStand,
                       Reihenfolge, ScanAnfrage, StapelSicht)
 from .orte import OrtFehler, neue_kennung, speicher, unterordner
 from .steuerung import KeinScanner, ScanLaeuft, Steuerung
@@ -70,7 +71,9 @@ def schnittstelle(st: Steuerung, quelle: Einstellungsquelle, tresor: Tresor, app
 
     @r.get("/stand")
     async def stand() -> dict:
-        return {"name": "Scanstation", "fassung": fassung(), "zuhoerer": st.ereignisse.anzahl}
+        """`adresse` ist der Name im Heimnetz (SCANSTATION_ADRESSE), unter dem andere Geräte die Scanstation finden."""
+        return {"name": "Scanstation", "fassung": fassung(), "zuhoerer": st.ereignisse.anzahl,
+                "adresse": os.environ.get("SCANSTATION_ADRESSE") or None}
 
     @r.get("/zustand")
     async def zustand():
@@ -106,6 +109,11 @@ def schnittstelle(st: Steuerung, quelle: Einstellungsquelle, tresor: Tresor, app
     @r.get("/einstellungen")
     async def einstellungen_lesen() -> Einstellungen:
         return quelle.aktuell()
+
+    @r.get("/einstellungen/vorgabe")
+    async def einstellungen_vorgabe() -> ScanEinstellungen:
+        """Scan-Einstellungen ab Werk; die Taste Standard setzt sie über PATCH /einstellungen."""
+        return ScanEinstellungen()
 
     @r.patch("/einstellungen")
     async def einstellungen_aendern(a: EinstellungenAenderung) -> Einstellungen:
@@ -188,6 +196,17 @@ def schnittstelle(st: Steuerung, quelle: Einstellungsquelle, tresor: Tresor, app
             s = await st.ablage.ordnen(kennung, f.seiten)
         except ValueError as e:
             raise HTTPException(422, str(e)) from None
+        st.ereignisse.melden("stapel", sicht(s).model_dump(mode="json"))
+        return sicht(s)
+
+    @r.put("/stapel/{kennung}/ziel")
+    async def ziel_setzen(kennung: str, z: ZielWahl) -> StapelSicht:
+        """Wohin der Stapel geht. Ein Speicherort bekommt die Seiten gleich, eine App holt sie über das Abholfach."""
+        ziel_pruefen(z.ziel, quelle.aktuell())
+        s = await st.ablage.ziel_setzen(kennung, z.ziel)
+        if s.seiten and z.ziel != "ablage" and not z.ziel.startswith("app:") and st.fortschritt is None:
+            await st.ablegen(kennung, z.ziel)
+            s = st.ablage.lesen(kennung)
         st.ereignisse.melden("stapel", sicht(s).model_dump(mode="json"))
         return sicht(s)
 

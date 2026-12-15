@@ -132,6 +132,13 @@ class Ablage:
             self._speichern(s)
             return s
 
+    async def ziel_setzen(self, kennung: str, ziel: str) -> Stapel:
+        async with self._sperre:
+            s = self.lesen(kennung)
+            s.ziel = ziel
+            self._speichern(s)
+            return s
+
     async def schliessen(self, kennung: str) -> Stapel:
         async with self._sperre:
             s = self.lesen(kennung)

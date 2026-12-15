@@ -229,3 +229,45 @@ async def test_ereignisse_erreichen_jeden_zuhoerer_und_draengeln_nicht():
         e.melden("seite", {"nummer": i})
     assert (await anext(a)).daten == {"nummer": 5}      # die ältesten fallen weg, nie blockiert der Melder
     await a.aclose(); await b.aclose()
+
+
+async def test_ziel_eines_stapels_umstellen_legt_gleich_ab(app, client, scanner: NachgebauterScanner, tmp_path: Path):
+    st = app.state.steuerung
+    await client.patch("/api/v1/einstellungen", json={"betriebsart": "knopf", "scan": {"leere_weglassen": False}})
+    scanner.blaetter = 1
+    await st._einmal_beobachten()
+    kennung = (await client.post("/api/v1/scans", json={"stapel": "neu"})).json()["stapel"]
+    await bis_fertig(st)
+    assert (await client.put(f"/api/v1/stapel/{kennung}/ziel", json={"ziel": "gibtsnicht"})).status_code == 422
+    s = (await client.put(f"/api/v1/stapel/{kennung}/ziel", json={"ziel": "app:Klartext"})).json()
+    assert s["ziel"] == "app:Klartext" and s["abgelegt"] == []
+    ziel = tmp_path / "Archiv"
+    ort = (await client.post("/api/v1/orte", json={"name": "Archiv", "art": "ordner", "adresse": str(ziel),
+                                                   "muster": "{stapel}"})).json()
+    s = (await client.put(f"/api/v1/stapel/{kennung}/ziel", json={"ziel": ort["kennung"]})).json()
+    assert s["abgelegt"][0]["ort"] == ort["kennung"]
+    assert sorted(p.name for p in (ziel / kennung).iterdir()) == ["Seite-001.jpg", "Seite-002.jpg"]
+
+
+async def test_heimnetz_aus_laesst_nur_den_mac_selbst_zu(client):
+    assert (await client.get("/api/v1/stand")).status_code == 200
+    await client.patch("/api/v1/einstellungen", json={"offen": False})
+    vorbau = {"X-Forwarded-For": "192.0.2.7"}
+    r = await client.get("/api/v1/zustand", headers=vorbau)
+    assert r.status_code == 403 and r.json()["nur_hier"] is True
+    assert (await client.get("/api/v1/zustand")).status_code == 200
+    await client.patch("/api/v1/einstellungen", json={"offen": True})
+    assert (await client.get("/api/v1/zustand", headers=vorbau)).status_code == 200
+
+
+async def test_stand_nennt_die_adresse_im_heimnetz(client, monkeypatch):
+    monkeypatch.setenv("SCANSTATION_ADRESSE", "https://scanstation.example")
+    assert (await client.get("/api/v1/stand")).json()["adresse"] == "https://scanstation.example"
+
+
+async def test_vorgabe_setzt_die_scanwerte_zurueck(client):
+    await client.patch("/api/v1/einstellungen", json={"scan": {"farbe": "grau", "dpi": 600, "seiten": "einseitig"}})
+    vorgabe = (await client.get("/api/v1/einstellungen/vorgabe")).json()
+    assert vorgabe["dpi"] == 300 and vorgabe["farbe"] == "auto"
+    zurueck = (await client.patch("/api/v1/einstellungen", json={"scan": vorgabe})).json()
+    assert zurueck["scan"] == vorgabe
