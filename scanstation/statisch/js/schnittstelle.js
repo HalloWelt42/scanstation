@@ -56,6 +56,9 @@ export const api = {
   ortPruefen: (daten) => rufe('POST', '/orte/pruefen', daten),
   ortNeu: (daten) => rufe('POST', '/orte', daten),
   ortAendern: (id, daten) => rufe('PUT', `/orte/${k(id)}`, daten),
+  ortVorschlaege: (art) => rufe('GET', '/orte/vorschlaege', undefined, { art }),
+  ordner: (pfad) => rufe('GET', '/orte/ordner', undefined, { pfad: pfad || undefined }),
+  ordnerNeu: (pfad, name) => rufe('POST', '/orte/ordner', { pfad, name }),
   ortEntfernen: (id, bestaetigt) => rufe('DELETE', `/orte/${k(id)}`, undefined, { bestaetigt: bestaetigt || undefined }),
   apps: () => rufe('GET', '/apps'),
 };

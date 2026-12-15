@@ -7,7 +7,7 @@ from pathlib import Path
 
 from conftest import UUID, NachgebauterScanner
 
-from scanstation import escl, geraete
+from scanstation import bonjour, escl, fundorte, geraete
 from scanstation.modelle import Einzug, Lage, ScanEinstellungen, Seiten
 from scanstation.orte import unterordner
 
@@ -31,6 +31,13 @@ def test_dns_sd_zonen_werden_zu_einem_geraet_mit_zwei_wegen():
     assert g[0].zugaenge[0].adresse == "http://127.0.0.1:59515"
     assert g[0].name == "Brother ADS-1800W"
     assert g[0].verwaltung == "http://BRW000000000000.local/"
+
+
+def test_suchbefehl_liefert_auch_gepufferte_ausgabe():
+    """Wie dns-sd in einer Röhre: schreibt gepuffert und läuft ohne Ende. Die Suche muss trotzdem alles bekommen."""
+    befehl = ["python3", "-c", "import sys, time; print('Fund ' * 50); sys.stdout.flush; time.sleep(60)"]
+    aus = asyncio.run(bonjour.mitlesen(befehl, 0.8))
+    assert aus.count("Fund") == 50
 
 
 def test_faehigkeiten_lesen():
@@ -271,3 +278,39 @@ async def test_vorgabe_setzt_die_scanwerte_zurueck(client):
     assert vorgabe["dpi"] == 300 and vorgabe["farbe"] == "auto"
     zurueck = (await client.patch("/api/v1/einstellungen", json={"scan": vorgabe})).json()
     assert zurueck["scan"] == vorgabe
+
+
+def test_einhaengetabelle_wird_zu_freigaben():
+    text = ("/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)\n"
+            "//alpha@nas._smb._tcp.local/daten on /Volumes/daten (smbfs, nodev, nosuid, mounted by alpha)\n"
+            "//GUEST:@pi.local/Scan%20Ablage on /Volumes/Scan Ablage (smbfs, nodev)\n")
+    netz = [e for e in fundorte.mount_lesen(text) if e[2] in fundorte.NETZ_ARTEN]
+    assert [p for _, p, _ in netz] == ["/Volumes/daten", "/Volumes/Scan Ablage"]
+    assert fundorte.freigabe_adresse(netz[0][0]) == ("smb://nas.local/daten", "alpha")
+    assert fundorte.freigabe_adresse(netz[1][0]) == ("smb://pi.local/Scan Ablage", None)
+
+
+def test_dns_sd_srv_zeilen_fuer_beliebige_dienste():
+    text = ("DXP4800PRO\\032Büro._smb._tcp  SRV  0 0 445 nas-buero.local. ; Replace\n"
+            "fritz-box._smb._tcp SRV 0 0 445 fritz.box.\n")
+    assert [(d.name, d.host, d.port) for d in bonjour.srv_lesen(text, "_smb._tcp")] == [
+        ("DXP4800PRO Büro", "nas-buero.local", 445), ("fritz-box", "fritz.box", 445)]
+
+
+async def test_ordnerwahl_zeigt_nur_ordner_und_legt_neue_an(client, tmp_path: Path):
+    tmp_path = tmp_path / "wahl"
+    tmp_path.mkdir()
+    (tmp_path / "Belege").mkdir()
+    (tmp_path / ".versteckt").mkdir()
+    (tmp_path / "brief.pdf").write_bytes(b"%PDF")
+    r = await client.get("/api/v1/orte/ordner", params={"pfad": str(tmp_path)})
+    blick = r.json()
+    assert [o["name"] for o in blick["ordner"]] == ["Belege"] and blick["schreibbar"]
+    assert blick["oben"] == str(tmp_path.resolve().parent)
+    r = await client.post("/api/v1/orte/ordner", json={"pfad": str(tmp_path), "name": "Scans 2027"})
+    assert r.status_code == 201 and r.json()["pfad"].endswith("/Scans 2027")
+    for falsch in ("../raus", ".neu", "a/b"):
+        r = await client.post("/api/v1/orte/ordner", json={"pfad": str(tmp_path), "name": falsch})
+        assert r.status_code >= 400
+    r = await client.get("/api/v1/orte/ordner", params={"pfad": str(tmp_path / "fehlt")})
+    assert r.status_code >= 400 and "gibt es nicht" in r.json()["detail"]

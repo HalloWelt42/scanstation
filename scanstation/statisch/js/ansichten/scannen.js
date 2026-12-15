@@ -74,6 +74,7 @@ function einstellungenZeichnen() {
   if (dpiFeld.dataset.werte !== dpiWerte.join()) {
     dpiFeld.dataset.werte = dpiWerte.join();
     dpiFeld.innerHTML = dpiWerte.map((d) => `<button type="button" data-wert="${d}">${d}</button>`).join('');
+    dpiFeld.classList.toggle('viele', dpiWerte.length > 4);
   }
   segmentSetzen('seiten', scan.seiten, (w) => w === 'einseitig' || !f || f.beidseitig);
   segmentSetzen('farbe', scan.farbe, (w) => w === 'auto' || !f || f.farben.includes(w));

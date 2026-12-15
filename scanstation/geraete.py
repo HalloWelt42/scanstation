@@ -6,12 +6,12 @@ dieselbe UUID und werden zu einem Gerät mit zwei Zugängen zusammengelegt.
 
 from __future__ import annotations
 
-import asyncio
 import re
 import shutil
 import sys
 from dataclasses import dataclass, field
 
+from .bonjour import entschluesseln as _entschluesseln, mitlesen as _ausgabe
 from .modelle import Geraet, Weg, Zugang
 
 DIENST = "_uscan._tcp"
@@ -46,11 +46,6 @@ class Fund:
         return ty
 
 
-def _entschluesseln(name: str) -> str:
-    """dns-sd schreibt Sonderzeichen als \\DDD (dezimal) und \\. für Punkte."""
-    return re.sub(r"\\(\d{3})", lambda m: chr(int(m.group(1))), name).replace("\\.", ".")
-
-
 _SRV = re.compile(r"^(\S+)\._uscan\._tcp\s+SRV\s+\d+\s+\d+\s+(\d+)\s+(\S+)")
 _TXT = re.compile(r"^(\S+)\._uscan\._tcp\s+TXT\s+(.*)$")
 
@@ -82,18 +77,6 @@ def avahi_lesen(text: str) -> list[Fund]:
         txt = dict(t.split("=", 1) for t in re.findall(r'"([^"]*)"', teile[9]) if "=" in t)
         funde.setdefault(name, Fund(name=name, host=teile[7], port=int(teile[8]), txt=txt))
     return list(funde.values())
-
-
-async def _ausgabe(befehl: list[str], dauer: float) -> str:
-    """Startet einen Suchbefehl, liest `dauer` Sekunden mit und beendet ihn dann."""
-    p = await asyncio.create_subprocess_exec(*befehl, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
-    try:
-        aus, _ = await asyncio.wait_for(p.communicate(), timeout=dauer)
-        return aus.decode(errors="replace")
-    except TimeoutError:
-        p.terminate()
-        aus, _ = await p.communicate()
-        return aus.decode(errors="replace")
 
 
 async def suchen(dauer: float = SUCHDAUER_S) -> list[Fund]:

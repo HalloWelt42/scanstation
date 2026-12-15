@@ -239,8 +239,25 @@
           <button type="button" data-wert="smb"><i class="fa-solid fa-server"></i>NAS (SMB)</button>
           <button type="button" data-wert="webdav"><i class="fa-solid fa-cloud"></i>WebDAV</button>
         </div>
-        <label class="sc-feld"><span>Name</span><input type="text" name="name" required maxlength="60"></label>
+        <div class="sc-ortwahl">
+          <div class="sc-funde" id="ortwahl-funde" aria-label="Erkannte Orte"></div>
+          <div class="sc-ordnerwahl" id="ordnerwahl" hidden>
+            <div class="sc-ordnerwahl-kopf">
+              <button class="knopf still rund" type="button" id="ordner-hoch" title="Übergeordneter Ordner"><i class="fa-solid fa-arrow-up"></i></button>
+              <code id="ordner-pfad"></code>
+              <button class="knopf still" type="button" id="ordner-neu" title="Neuer Ordner"><i class="fa-solid fa-folder-plus"></i><span>Neu</span></button>
+            </div>
+            <p class="sc-ordner-hinweis" id="ordner-nur-lesen" hidden><i class="fa-solid fa-lock"></i>Hier darf die Scanstation nicht schreiben.</p>
+            <div class="sc-ordner-neu" id="ordner-neu-zeile" hidden>
+              <input type="text" maxlength="120" placeholder="Name des neuen Ordners" id="ordner-neu-name" autocomplete="off">
+              <button class="knopf" type="button" id="ordner-neu-ok">Anlegen</button>
+              <button class="knopf still rund" type="button" id="ordner-neu-weg" title="Abbrechen"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <ul class="sc-ordner-liste" id="ordner-liste"></ul>
+          </div>
+        </div>
         <label class="sc-feld"><span>Adresse</span><input type="text" name="adresse" required><small id="ort-adresse-hilfe"></small></label>
+        <label class="sc-feld"><span>Name</span><input type="text" name="name" required maxlength="60"></label>
         <div class="sc-feld-zwei" id="ort-zugang">
           <label class="sc-feld"><span>Benutzer</span><input type="text" name="benutzer" autocomplete="off"></label>
           <label class="sc-feld"><span>Passwort</span><input type="password" name="passwort" autocomplete="new-password"></label>

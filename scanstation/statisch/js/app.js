@@ -4,6 +4,7 @@ import { ereignisseHoeren } from './schnittstelle.js';
 import { allesLaden, appsLaden, faehigkeitenLaden, orteLaden, stapelLaden } from './laden.js';
 import { lage, beobachten, setzen, stapelEinsetzen } from './lage.js';
 import { darstellungEinrichten } from './darstellung.js';
+import { kopfEinrichten } from './kopf.js';
 import { melden } from './meldungen.js';
 import * as scannen from './ansichten/scannen.js';
 import * as ablage from './ansichten/ablage.js';
@@ -100,6 +101,7 @@ function beiAenderung(_, teil) {
 
 async function starten() {
   darstellungEinrichten();
+kopfEinrichten();
   for (const a of Object.values(ANSICHTEN)) a.einrichten();
   document.querySelector('.sc-tabs').addEventListener('click', (e) => {
     const a = e.target.closest('a[data-ansicht]');

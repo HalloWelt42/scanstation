@@ -2,6 +2,7 @@
 import { api, Fehler } from './schnittstelle.js';
 import { groesse, h } from './format.js';
 import { melden } from './meldungen.js';
+import { adresseEingetragen, ortwahlZeigen } from './ortwahl.js';
 
 // -- Menüs: eines offen, Klick daneben oder Escape schließt ------------------------------------------------------------
 
@@ -104,11 +105,22 @@ const form = document.querySelector('#ort-formular');
 fensterEinrichten(ortGrund);
 
 const HILFE = {
-  ordner: ['/Users/ich/Scans', 'Ordner am Mac oder auf einem Laufwerk unter /Volumes'],
+  ordner: ['/Users/ich/Scans', 'Oben wählen oder den Pfad eintragen'],
   smb: ['smb://nas/scans', 'Freigabe und Ordner, wie im Finder unter Mit Server verbinden'],
   webdav: ['https://dav.example/scans', 'Adresse des Ordners beim WebDAV-Dienst'],
 };
-let ortArt = 'smb', ortKennung = null, nachher = null;
+let ortArt = 'ordner', ortKennung = null, nachher = null, vorgeschlagenerName = '';
+
+/** Übernimmt einen gewählten Ort. Den Namen nur, solange er leer ist oder selbst ein Vorschlag war. */
+function uebernehmen({ adresse, name, benutzer }) {
+  form.adresse.value = adresse;
+  if (!form.name.value.trim() || form.name.value === vorgeschlagenerName) {
+    form.name.value = name;
+    vorgeschlagenerName = name;
+  }
+  if (benutzer && !form.benutzer.value) form.benutzer.value = benutzer;
+  pruefungZeigen(null);
+}
 
 function artSetzen(art) {
   ortArt = art;
@@ -116,8 +128,16 @@ function artSetzen(art) {
   form.adresse.placeholder = HILFE[art][0];
   form.querySelector('#ort-adresse-hilfe').textContent = HILFE[art][1];
   form.querySelector('#ort-zugang').hidden = art === 'ordner';
+  ortwahlZeigen(art, form.adresse.value.trim(), uebernehmen);
 }
-form.querySelector('#ort-art').onclick = (e) => { const b = e.target.closest('button'); if (b) { artSetzen(b.dataset.wert); pruefungZeigen(null); } };
+form.querySelector('#ort-art').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.wert === ortArt) return;
+  form.adresse.value = '';            // eine Adresse der anderen Art passt nicht
+  artSetzen(b.dataset.wert);
+  pruefungZeigen(null);
+};
+form.adresse.onchange = () => adresseEingetragen(form.adresse.value.trim());
 
 function musterProbe() {
   const jetzt = new Date(), z = (n) => String(n).padStart(2, '0');
@@ -181,7 +201,7 @@ export function ortFenster(ort = null, fertig = null) {
   ortKennung = ort?.kennung ?? null;
   nachher = fertig;
   form.reset();
-  artSetzen(ort?.art ?? 'smb');
+  vorgeschlagenerName = '';
   form.name.value = ort?.name ?? '';
   form.adresse.value = ort?.adresse ?? '';
   form.benutzer.value = ort?.benutzer ?? '';
@@ -194,5 +214,6 @@ export function ortFenster(ort = null, fertig = null) {
   musterProbe();
   pruefungZeigen(null);
   ortGrund.hidden = false;
-  form.name.focus();
+  artSetzen(ort?.art ?? 'ordner');
+  (ort ? form.name : form.querySelector('#ort-art [aria-pressed="true"]')).focus();
 }

@@ -21,7 +21,8 @@ from .einstellungen import Einstellungsquelle
 from .escl import EsclFehler
 from .fassung import fassung
 from .modelle import (Abgeholt, Drehen, ZielWahl, Einstellungen, ScanEinstellungen, EinstellungenAenderung, Ort, OrtDaten, OrtSicht, OrtStand,
-                      Reihenfolge, ScanAnfrage, StapelSicht)
+                      OrdnerNeu, Ordnerblick, OrtArt, Reihenfolge, ScanAnfrage, StapelSicht, Vorschlag)
+from . import fundorte
 from .orte import OrtFehler, neue_kennung, speicher, unterordner
 from .steuerung import KeinScanner, ScanLaeuft, Steuerung
 from .tresor import Tresor
@@ -269,6 +270,20 @@ def schnittstelle(st: Steuerung, quelle: Einstellungsquelle, tresor: Tresor, app
         staende = await asyncio.gather(*[stand_von(o, tresor.lesen(o.kennung)) for o in e.orte]) if pruefen else \
             [OrtStand(erreichbar=False, meldung="nicht geprüft") for _ in e.orte]
         return [OrtSicht(**sichtbar(o, e).model_dump(), stand=s) for o, s in zip(e.orte, staende)]
+
+    @r.get("/orte/vorschlaege")
+    async def ort_vorschlaege(art: OrtArt) -> list[Vorschlag]:
+        """Orte, die sich anbieten: persönliche Ordner, Laufwerke, verbundene Netzlaufwerke, Server im Heimnetz."""
+        return await fundorte.vorschlaege(art)
+
+    @r.get("/orte/ordner")
+    async def ordner(pfad: str | None = None) -> Ordnerblick:
+        """Unterordner eines Ordners am Rechner der Scanstation; ohne Pfad der Benutzerordner."""
+        return await asyncio.to_thread(fundorte.ordner_blick, pfad)
+
+    @r.post("/orte/ordner", status_code=201)
+    async def ordner_anlegen(n: OrdnerNeu) -> Ordnerblick:
+        return await asyncio.to_thread(fundorte.ordner_anlegen, n.pfad, n.name)
 
     @r.post("/orte/pruefen")
     async def ort_pruefen(d: OrtDaten, kennung: str | None = None) -> OrtStand:

@@ -233,6 +233,42 @@ class Ort(Modell):
     standard: bool = False
 
 
+class Herkunft(StrEnum):
+    """Woher ein Vorschlag für einen Speicherort stammt; die Oberfläche wählt danach das Symbol."""
+    PERSOENLICH = "persoenlich"     # Benutzerordner und seine üblichen Ordner
+    LAUFWERK = "laufwerk"           # angeschlossenes Laufwerk
+    NETZLAUFWERK = "netzlaufwerk"   # im System verbundene Freigabe
+    HEIMNETZ = "heimnetz"           # per Bonjour gefundener Server
+
+
+class Vorschlag(Modell):
+    art: OrtArt
+    herkunft: Herkunft
+    name: str
+    adresse: str
+    benutzer: str | None = None
+    hinweis: str
+
+
+class OrdnerEintrag(Modell):
+    name: str
+    pfad: str
+
+
+class Ordnerblick(Modell):
+    """Ein Ordner am Rechner der Scanstation mit seinen Unterordnern (Dateien zeigt die Wahl nicht)."""
+    pfad: str
+    anzeige: str                    # Pfad mit ~ für den Benutzerordner
+    oben: str | None
+    ordner: list[OrdnerEintrag]
+    schreibbar: bool
+
+
+class OrdnerNeu(Modell):
+    pfad: str
+    name: str = Field(min_length=1, max_length=120)
+
+
 class OrtStand(Modell):
     erreichbar: bool
     frei_bytes: int | None = None

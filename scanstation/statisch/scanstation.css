@@ -81,6 +81,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
   border-radius: var(--r2); background: var(--mulde); }
 .segment button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 38px; padding: 0 8px;
   border: 0; border-radius: var(--r1); background: transparent; color: var(--text-2); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.segment.viele { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .segment button:hover { color: var(--text); }
 .segment button:focus-visible { outline: none; background: var(--flaeche-2); }
 .segment button[aria-pressed="true"] { background: var(--flaeche); color: var(--akzent); box-shadow: var(--schatten); }
@@ -118,6 +119,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-tabs a[aria-current="page"] { background: var(--akzent-weich); color: var(--akzent); }
 .sc-tabs a:focus-visible { outline: none; background: var(--flaeche-2); }
 .sc-kopf-rechts { display: flex; align-items: center; gap: 4px; }
+.sc-kopf[data-kopf="zwei"], .sc-kopf[data-kopf="symbole"] { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; }
+.sc-kopf[data-kopf="zwei"] .sc-tabs, .sc-kopf[data-kopf="symbole"] .sc-tabs { grid-column: 1 / -1; grid-row: 2; }
+.sc-kopf[data-kopf="zwei"] .sc-tabs a { flex: 1 0 auto; justify-content: center; }
+.sc-kopf[data-kopf="symbole"] .sc-tabs a { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+.sc-kopf[data-kopf="symbole"] .sc-tabs a span { display: none; }
+.sc-kopf[data-kopf="zwei"] .sc-kopf-rechts, .sc-kopf[data-kopf="symbole"] .sc-kopf-rechts { justify-self: end; }
 .sc-kopf-rechts .zustand { margin-inline-end: var(--a2); }
 .sc-inhalt { overflow: auto; padding: var(--a3); }
 .sc-seite { display: grid; gap: var(--a3); max-inline-size: 1500px; margin-inline: auto; }
@@ -239,6 +246,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-hinweis.info i { color: var(--akzent); }
 .sc-faehig { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; }
 .sc-faehig > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 10px; border-radius: var(--r2); background: var(--bereich); }
+.sc-faehig > .sc-leer { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 32px var(--a3); background: none; }
 .sc-faehig i { color: var(--akzent); }
 .sc-faehig b, .sc-faehig span { display: block; }
 .sc-faehig span { font-size: var(--marke); color: var(--text-3); }
@@ -251,12 +259,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
   .sc-stapel { grid-template-columns: 56px minmax(0, 1fr) auto auto; }
 }
 @media (max-width: 760px) {
-  .sc-kopf { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; padding-inline: var(--a2); }
-  .sc-tabs { grid-column: 1 / -1; grid-row: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .sc-tabs a { justify-content: center; padding: 0 6px; }
-  .sc-tabs a span { display: none; }
-  .sc-kopf-rechts { justify-self: end; }
-  .sc-kopf-rechts .zustand { display: none; }
+  .sc-kopf { padding-inline: var(--a2); }
   .sc-inhalt { padding: var(--a2); }
   .sc-seiten { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--a2); padding: var(--a2); }
   .sc-werkzeuge .knopf span { display: none; }
@@ -306,8 +309,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-menue button[aria-checked="true"] .fa-check { color: var(--akzent); }
 .sc-menue small { display: block; font-size: var(--marke); color: var(--text-3); }
 @media (max-width: 1100px) {
-  .sc-ort { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
-  .sc-ort > .sc-ort-art, .sc-ort > .sc-ort-platz { display: none; }
+  .sc-ort { grid-template-columns: 40px minmax(0, 1fr) auto auto; row-gap: 6px; }
+  .sc-ort > .sc-ort-art { display: none; }
+  .sc-ort > .sc-ort-symbol { grid-row: 1 / span 2; align-self: start; }
+  .sc-ort > .sc-ort-platz { grid-column: 2 / -1; grid-row: 2; inline-size: min(100%, 16rem); }
 }
 @media (max-width: 760px) { .sc-menue { position: fixed; inset: auto 8px 8px; min-inline-size: 0; } }
 @media (max-width: 760px) {
@@ -337,6 +342,37 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; 
 .sc-dialog-fuss .rechts { margin-inline-start: auto; display: flex; gap: 8px; }
 @media (max-width: 760px) { .sc-feld-zwei { grid-template-columns: minmax(0, 1fr); } .sc-ort-arten button { padding-inline: 6px; } }
 @media (max-width: 760px) { .sc-ort-arten button i { display: none; } }
+
+/* Ort wählen: erkannte Orte, Ordnerwahl am Rechner der Scanstation */
+.sc-ortwahl { display: grid; gap: 10px; }
+.sc-funde { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-funde:empty { display: none; }
+.knopf.sc-fund { max-inline-size: 100%; padding-inline: 12px; font-weight: 500; box-shadow: none; }
+.knopf.sc-fund i { color: var(--akzent); }
+.knopf.sc-fund span { overflow: hidden; text-overflow: ellipsis; }
+.knopf.sc-fund[aria-pressed="true"] { background: var(--akzent-weich); border-color: transparent; color: var(--akzent); font-weight: 600; }
+.sc-funde-still { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--klein); color: var(--text-3); }
+.sc-ordnerwahl { display: grid; border: 1px solid var(--rand); border-radius: var(--r2); background: var(--flaeche-2); overflow: hidden; }
+.sc-ordnerwahl-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px;
+  background: var(--flaeche); border-block-end: 1px solid var(--rand); }
+.sc-ordnerwahl-kopf code { overflow-wrap: anywhere; font-size: var(--klein); color: var(--text); }
+.sc-ordner-hinweis { display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 12px; font-size: var(--klein); background: var(--warn-weich); color: var(--warn); }
+.sc-ordner-hinweis[hidden] { display: none; }
+.sc-ordner-neu { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; padding: 6px; border-block-end: 1px solid var(--rand); }
+.sc-ordner-neu[hidden] { display: none; }
+.sc-ordner-neu input { min-block-size: var(--tipp); min-inline-size: 0; padding: 0 12px; border: 1px solid var(--rand); border-radius: var(--r2);
+  background: var(--flaeche); color: var(--text); font: inherit; }
+.sc-ordner-neu input:focus { outline: none; border-color: var(--akzent); }
+.sc-ordner-liste { display: grid; margin: 0; padding: 4px; list-style: none; max-block-size: 15rem; overflow: auto; }
+.sc-ordner-liste button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; inline-size: 100%;
+  min-block-size: 38px; padding: 0 10px; border: 0; border-radius: var(--r2); background: transparent; color: var(--text); font: inherit;
+  text-align: start; cursor: pointer; }
+.sc-ordner-liste button:hover, .sc-ordner-liste button:focus-visible { outline: none; background: var(--flaeche); }
+.sc-ordner-liste button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-ordner-liste .fa-folder { color: var(--akzent); }
+.sc-ordner-liste .fa-chevron-right { font-size: .8em; color: var(--text-3); }
+.sc-ordner-leer { padding: 14px; font-size: var(--klein); color: var(--text-3); text-align: center; }
+@media (max-width: 760px) { #ordner-neu span { display: none; } }
 
 /* ═══ Echte Seiten, Meldungen, Löschen (App) ═══ */
 .papier.echt::before, .papier.echt::after { display: none; }
